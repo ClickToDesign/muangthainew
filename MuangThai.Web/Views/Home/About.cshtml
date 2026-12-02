@@ -1,0 +1,85 @@
+﻿@using MuangThai.Web.Models.AppClass;
+@{
+    Layout = "~/Views/Shared/_LayoutPage.cshtml";
+}
+
+<style>
+    .about_banner {
+        background: url('../../FileResource/About/bg_about.jpg') no-repeat center;
+    }
+</style>
+
+<div ng-controller="About" class="page-about">
+    <section class="p0 container-fluid banner about_banner">
+        <div class="about_banner_opacity">
+            <div class="container">
+                <div class="banner_info_about">
+                    <h1>เกี่ยวกับบริษัทฯ</h1>
+                    <ul>
+                        <li><a href="~/">หน้าหลัก</a></li>
+                        <li><i class="fa fa-angle-right"></i></li>
+                        <li>เกี่ยวกับบริษัทฯ</li>
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="our_advisor_inner_sec">
+        <div class="container">
+            <div class="advisor_inner_title pull-left">
+                <h2>บริษัท เมืองไทยประกันภัย จำกัด (มหาชน)</h2>
+
+                <div ng-repeat="item in DataList">
+                    @if (AppConfig.IsWebAdmin)
+                    {
+                        <p><a ng-click="btnEditClick(item.RowID)" href="javascript:;" class="red">แก้ไขข้อมูล <i class="fa fa-edit"></i></a></p>
+                        <p>&nbsp;</p>
+                    }
+                    <div ng-bind-html="item.AboutDetail"></div>
+                </div>                
+            </div>
+        </div>
+    </section>
+    <p>&nbsp;</p>
+
+    @if (AppConfig.IsWebAdmin)
+    {
+        <div id="modalAbout" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">ข้อมูลเกี่ยวกับบริษัทฯ</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            @*<div class="col-sm-4">
+                                <h4 class="text-blue">รูปภาพ :</h4>
+                                <div id="divNewsPic" class="well well-sm">
+                                    <div id="slimNewsPic"></div>
+                                </div>
+                                <h6>** ขนาดภาพแนะนำ 480 x 341 ขึ้นไป **</h6>
+                            </div>*@
+                            <div class="col-sm-12">
+                                <form>
+                                    <div class="form-group">
+                                        <h4 class="text-blue">รายละเอียด :</h4>
+                                        <div text-angular ng-model="FormDetail"></div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" ng-disabled="btnModalSubmitText!='บันทึก'">
+                        <button ng-click="btnModalSubmitClick()" type="button" class="btn btn-success"><i class="glyphicon glyphicon-floppy-saved" ng-show="btnModalSubmitText=='บันทึก'"></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnModalSubmitText!='บันทึก'"></i>&nbsp;{{btnModalSubmitText}}</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="glyphicon glyphicon-floppy-remove"></i>&nbsp;ยกเลิก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+

@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+
+namespace MuangThai.Web.Data.Entities;
+
+public partial class Agent
+{
+    public int AgentID { get; set; }
+    public int BrokerID { get; set; }
+    public int AgentGroupID { get; set; }
+    public string? AgentCode { get; set; }
+    public string? AgentRefCode { get; set; }
+    public int CentID { get; set; }
+    public string? Prefix { get; set; }
+    public string? Alias { get; set; }
+    public string? Name { get; set; }
+    public string? Address { get; set; }
+    public string? SubDistrict { get; set; }
+    public string? District { get; set; }
+    public string? Province { get; set; }
+    public string? ZipCode { get; set; }
+    public string? Phone { get; set; }
+    public string? Fax { get; set; }
+    public string? Email { get; set; }
+    public string? EmployeeCode { get; set; }
+    public string? EmployeeName { get; set; }
+    public string? BankStructure { get; set; }
+    public string? Position { get; set; }
+    public char PersType { get; set; }
+    public string? IDCard { get; set; }
+    public string? TaxNo { get; set; }
+    public string? RecipTaxName { get; set; }
+    public string? RecipTaxIDCard { get; set; }
+    public char CommMaxType { get; set; }
+    public decimal CommMaxBaht { get; set; }
+    public char CreditDayStatus { get; set; }
+    public char CreditLimitType { get; set; }
+    public decimal CreditLimit { get; set; }
+    public decimal WTaxPerc { get; set; }
+    public string? BillPrefix { get; set; }
+    public string? BillName { get; set; }
+    public string? BillAddress { get; set; }
+    public string? BillSubDistrict { get; set; }
+    public string? BillDistrict { get; set; }
+    public string? BillProvince { get; set; }
+    public string? BillZipCode { get; set; }
+    public string? BillPhone { get; set; }
+    public string? BillFax { get; set; }
+    public string? OriPrefix { get; set; }
+    public string? OriName { get; set; }
+    public string? OriAddress { get; set; }
+    public string? OriTambon { get; set; }
+    public string? OriAmphur { get; set; }
+    public string? OriProvin { get; set; }
+    public string? OriZipCode { get; set; }
+    public string? OriMobile { get; set; }
+    public string? OriPhone { get; set; }
+    public string? OriFax { get; set; }
+    public string? OriEmail { get; set; }
+    public DateTime? OriChequeDate { get; set; }
+    public string? OriAccountType { get; set; }
+    public string? OriBankAccountName { get; set; }
+    public string? OriBankAccountNo { get; set; }
+    public string? OriBankName { get; set; }
+    public string? OriBankBranch { get; set; }
+    public string? BdmPrefix { get; set; }
+    public string? BdmName { get; set; }
+    public string? BdmAddress { get; set; }
+    public string? BdmTambon { get; set; }
+    public string? BdmAmphur { get; set; }
+    public string? BdmProvin { get; set; }
+    public string? BdmZipCode { get; set; }
+    public string? BdmMobile { get; set; }
+    public string? BdmPhone { get; set; }
+    public string? BdmFax { get; set; }
+    public string? BdmEmail { get; set; }
+    public string? BdmIDCard { get; set; }
+    public string? BdmRelation { get; set; }
+    public char BdmBailType { get; set; }
+    public decimal BdmBailAmount { get; set; }
+    public DateTime? BdmChequeDate { get; set; }
+    public string? BdmAccountType { get; set; }
+    public string? BdmBankAccountName { get; set; }
+    public string? BdmBankAccountNo { get; set; }
+    public string? BdmBankName { get; set; }
+    public string? BdmBankBranch { get; set; }
+    public string? PermitName { get; set; }
+    public string? PermitNo { get; set; }
+    public DateTime? PermitIssueDate { get; set; }
+    public DateTime? PermitExpireDate { get; set; }
+    public short PermitTerms { get; set; }
+    public short PermitYear { get; set; }
+    public string? Remark { get; set; }
+    public string? LogoPath { get; set; }
+    public bool Status { get; set; }
+    public int? CreateBy { get; set; }
+    public DateTime? CreateDate { get; set; }
+    public int? UpdateBy { get; set; }
+    public DateTime? UpdateDate { get; set; }
+    public virtual Broker? Broker { get; set; }
+}

@@ -1,0 +1,25 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_LayoutSingle.cshtml";
+}
+<div ng-controller="WA_Login" class="page-login">
+    <section class="error_page_container">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5 cancel title_holder">
+                    <h2>สำหรับผู้ดูแลเว็บไซต์</h2>
+                    <form ng-submit="formSubmit()" class="form_lg" ng-show="btnSubmitText!=undefined" ng-cloak>
+                        <input type="text" ng-model="Username" class="form-control" placeholder="รหัสผู้ใช้งาน">
+                        <input type="password" ng-model="Password" class="form-control" placeholder="รหัสผ่าน">
+                        <p>&nbsp;</p>
+                        <button type="submit" class="yello-blue" ng-disabled="btnSubmitText!='เข้าสู่ระบบ'">
+                            <span class="fa fa-unlock-alt" ng-show="btnSubmitText=='เข้าสู่ระบบ'"></span>
+                            <span class="glyphicon glyphicon-refresh spinning" ng-show="btnSubmitText!='เข้าสู่ระบบ'"></span>
+                            {{btnSubmitText}}&nbsp;&nbsp;
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

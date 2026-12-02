@@ -1,0 +1,13 @@
+# สภาพแวดล้อมทดสอบในเครื่อง:  docker compose up -d db  แล้วรัน scripts/restore-db.sh <ไฟล์.bak>
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: mtisql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?ตั้ง MSSQL_SA_PASSWORD ก่อน เช่น export MSSQL_SA_PASSWORD=...}"
+    ports: ["1433:1433"]
+    volumes: ["mtidata:/var/opt/mssql", "./backup:/backup"]
+volumes:
+  mtidata:

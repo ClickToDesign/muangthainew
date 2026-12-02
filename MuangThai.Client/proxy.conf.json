@@ -1,0 +1,10 @@
+{
+  "/Member": { "target": "http://localhost:5099", "secure": false },
+  "/Home": { "target": "http://localhost:5099", "secure": false },
+  "/News": { "target": "http://localhost:5099", "secure": false },
+  "/Data": { "target": "http://localhost:5099", "secure": false },
+  "/CheckCar": { "target": "http://localhost:5099", "secure": false },
+  "/WebAdmin": { "target": "http://localhost:5099", "secure": false },
+  "/Content": { "target": "http://localhost:5099", "secure": false },
+  "/FileResource": { "target": "http://localhost:5099", "secure": false }
+}

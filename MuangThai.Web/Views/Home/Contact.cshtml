@@ -1,0 +1,179 @@
+﻿@using MuangThai.Web.Models.AppClass;
+@{
+    ViewBag.Title = "Contact";
+    Layout = "~/Views/Shared/_LayoutPage.cshtml";
+}
+
+<style>
+    .about_banner {
+        background: url('../../FileResource/Contact/bg_contact.jpg') no-repeat center;
+    }
+</style>
+
+
+<div ng-controller="Contact" class="page_contact">
+    <section class="p0 container-fluid banner about_banner">
+        <div class="about_banner_opacity">
+            <div class="container">
+                <div class="banner_info_about">
+                    <h1>ติดต่อเรา</h1>
+                    <ul>
+                        <li><a href="index.html">หน้าหลัก</a></li>
+                        <li><i class="fa fa-angle-right"></i></li>
+                        <li>ติดต่อเรา</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div ng-cloak class="row">
+            <div ng-show="Data.CompName!=undefined" class="col-md-6">
+                @if (AppConfig.IsWebAdmin)
+                {
+                    <a ng-click="btnEditClick()" href="javascript:;" class="red">แก้ไขข้อมูล <i class="fa fa-edit"></i></a>
+                    <p>&nbsp;</p>
+                }
+                <section class="advisor_name">
+                    <div class="advisor_contact_info">
+                        <h4>{{Data.CompName}}</h4>
+                        <p>{{Data.Address_1}} {{Data.Address_2}}</p>
+                        <ul>
+                            <li><i class="fa fa-phone"></i> {{Data.Telephone}}</li>
+                            <li><i class="fa fa-envelope-o"></i><a href="mailto:{{Data.Email}}">{{Data.Email}}</a></li>
+                        </ul>
+                    </div>
+                </section>
+                <section class="contact_us_container">
+                    <div class="form_holder">
+                        <div class="contact-form">
+                            <input ng-model="CForm.Name" class="form-control" type="text" placeholder="ชื่อ-นามสกุล">
+                            <input ng-model="CForm.Email" class="form-control" type="email" placeholder="อีเมล์">
+                            <input ng-model="CForm.Subject" class="form-control" type="text" placeholder="ชื่อเรื่อง">
+                            <textarea ng-model="CForm.Message" placeholder="ข้อความ"></textarea>
+                            <button ng-click="btnContFormSubmit()" class="submit" ng-disabled="btnCFormSubmitText!='ส่งข้อความ'">
+                                <strong>{{btnCFormSubmitText}}</strong> <i class="fa fa-arrow-circle-right" ></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p></p>
+                </section>
+            </div>
+            <div class="col-md-6">
+                <div class="map">
+                    <div class="google-map" id="contact-google-map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (AppConfig.IsWebAdmin)
+    {
+
+        <div id="modalContact" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">รายละเอียดข้อมูลติดต่อบริษัทฯ</h4>
+                    </div>
+                    <div class="modal-body">
+                        <form class="form-horizontal" role="form">
+                            <h3 class="text-blue">ข้อมูลบริษัทฯ</h3>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">ชื่อบริษัท :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.CompName" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">ที่อยู่ 1 :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Address_1" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">ที่อยู่ 2 :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Address_2" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">โทรศัพท์ :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Telephone" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">อีเมล์ :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Email" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">วันเวลาทำการ 1 :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.OfficeTime_1" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">วันเวลาทำการ 2 :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.OfficeTime_2" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h3 class="col-md-3 col-sm-4 text-blue">ข้อมูลแผนที่ :</h3>
+                                <div class="col-md-9 col-sm-8">
+                                    <p></p>
+                                    <a href="http://www.latlong.net" target="_blank" class="btn btn-warning btn-sm"><i class="glyphicon glyphicon-search"></i>&nbsp;ค้นหาพิกัด</a>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">ละติจูด :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Latitude" type="text" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <h4 class="col-sm-3">ลองจิจูด :</h4>
+                                <div class="col-sm-9">
+                                    <input ng-model="Form.Longitude" type="text" class="form-control" />
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer" ng-disabled="btnModalSubmitText!='บันทึก'">
+                        <button ng-click="btnModalSubmitClick()" type="button" class="btn btn-success"><i class="glyphicon glyphicon-floppy-saved" ng-show="btnModalSubmitText=='บันทึก'"></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnModalSubmitText!='บันทึก'"></i>&nbsp;{{btnModalSubmitText}}</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="glyphicon glyphicon-floppy-remove"></i>&nbsp;ยกเลิก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+    @section scripts {
+        <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD0Z1UXEGkRn7I7mpYg-ezYIk7fFAIRphI"></script> <!-- Gmap Helper -->
+        <script src="~/Content/theme/js/gmap.js"></script> <!-- gmap JS -->
+        <script type="text/javascript" src="~/Content/theme/js/custom.js"></script>
+        <script type="text/javascript" src="~/Content/theme/js/jquery.mixitup.min.js"></script>
+
+        <script>
+            (function (i, s, o, g, r, a, m) {
+                i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+                    (i[r].q = i[r].q || []).push(arguments)
+                }, i[r].l = 1 * new Date(); a = s.createElement(o),
+                m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+            })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
+
+            ga('create', 'UA-15521914-3', 'auto');
+            ga('send', 'pageview');
+
+        </script>
+
+    }
+
+
+</div>

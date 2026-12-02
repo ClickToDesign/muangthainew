@@ -1,0 +1,113 @@
+@if (cf.form(); as f) {
+  <div class="row">
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>ยี่ห้อ</strong></label>
+      <select name="brand" class="form-control" [(ngModel)]="f.CarBrand" (ngModelChange)="cf.brandChanged()">
+        <option value="">--- เลือก---</option>
+        @for (b of cf.brands(); track b.CarBrandID) { <option [value]="b.CarBrandID">{{ b.CarBrandName }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>รุ่นรถ</strong></label>
+      <select name="model" class="form-control" [(ngModel)]="f.CarModel" (ngModelChange)="cf.modelChanged()">
+        <option value="">--- เลือก---</option>
+        @for (m of cf.models(); track m.CarModelID) { <option [value]="m.CarModelID">{{ m.CarModelName }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-2">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>จังหวัดที่จดทะเบียน</strong></label>
+      <select name="prov" class="form-control" [(ngModel)]="f.CarProv" (ngModelChange)="cf.scheduleSumInsure()">
+        <option value="">--- เลือก---</option>
+        @for (p of cf.provinces(); track p.PrvId) { <option [value]="'' + p.PrvId">{{ p.PrvName }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-2">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>ปีที่จดทะเบียน</strong></label>
+      <select name="year" class="form-control" [(ngModel)]="f.CarYear" (ngModelChange)="cf.yearChanged()">
+        <option value="">--- เลือก---</option>
+        @for (y of cf.years(); track y) { <option [value]="'' + y">{{ y }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-2">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>ขนาดเครื่องยนต์ (ซีซี)</strong></label>
+      <select name="engine" class="form-control" [(ngModel)]="f.EngineSize" (ngModelChange)="cf.engineChanged()">
+        <option value="">--- เลือก---</option>
+        @for (e of cf.engines(); track e) { <option [value]="'' + e">{{ e }}</option> }
+      </select>
+    </div>
+  </div>
+  <p>&nbsp;</p>
+  <div class="row">
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>จำนวนประตู</strong></label>
+      <select name="door" class="form-control" [(ngModel)]="f.DoorSize" (ngModelChange)="cf.doorChanged()">
+        <option value="">--- เลือก---</option>
+        @for (d of cf.doors(); track d) { <option [value]="'' + d">{{ d }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>ระบบเกียร์</strong></label>
+      <select name="trans" class="form-control" [(ngModel)]="f.Transmission" (ngModelChange)="cf.transmissionChanged()">
+        <option value="">--- เลือก---</option>
+        @for (t of cf.transmissions(); track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>เชื้อเพลิง</strong></label>
+      <select name="fuel" class="form-control" [(ngModel)]="f.FuelType" (ngModelChange)="cf.fuelChanged()">
+        <option value="">--- เลือก---</option>
+        @for (x of cf.fuels(); track x.FuelType) { <option [value]="x.FuelType">{{ x.FuelType }}</option> }
+      </select>
+    </div>
+    <div class="col-sm-3">
+      <label class="text-blue"><span class="text-danger">*</span> <strong>ประเภทรถที่จดทะเบียน</strong></label>
+      <select name="body" class="form-control" [(ngModel)]="f.CarBody" (ngModelChange)="cf.scheduleSumInsure()">
+        <option value="">--- เลือก---</option>
+        @for (b of cf.bodies(); track b.code) { <option [value]="b.code">{{ b.name }}</option> }
+      </select>
+    </div>
+  </div>
+  <p>&nbsp;</p>
+  <div class="row">
+    <div class="col-sm-4">
+      <label class="text-blue"><strong>ประเภทการซ่อม</strong></label>
+      <div class="row">
+        @for (r of f.RenovTypeList; track r.ItemID) {
+          <div class="col-sm-5"><label class="checkbox"><input type="checkbox" [name]="'ren' + r.ItemID" [(ngModel)]="r.ItemChecked" /> {{ r.ItemName }}</label></div>
+        }
+      </div>
+    </div>
+    @if (showSumInsure()) {
+      <div class="col-sm-4">
+        <label class="text-blue"><strong>{{ cf.sumInsureLoading() ? 'ค้นหาทุนประกัน' : 'ทุนประกัน' }}</strong></label>
+        <select name="sum" class="form-control" [(ngModel)]="f.SumInsure">
+          <option value="">--- ทั้งหมด ---</option>
+          @for (s of cf.sumInsures(); track s.SumInsure) { <option [value]="'' + s.SumInsure">{{ s.SumInsure | number: '1.0-0' }}</option> }
+        </select>
+      </div>
+    }
+  </div>
+
+  <h3><span class="text-danger">*</span> เลือกประเภทกรมธรรม์</h3>
+  <div class="well">
+    <div class="row">
+      @for (p of f.PolTypeList; track p.ItemID) {
+        @if (policyVisible(p.ItemID, f.JobType)) {
+          <div class="col-sm-4 form-checkbox">
+            <p><label class="checkbox"><input type="checkbox" [name]="'pol' + p.ItemID" [(ngModel)]="p.ItemChecked" (ngModelChange)="cf.scheduleSumInsure()" /> {{ p.ItemName }}</label></p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (f.SaleGroupCode === '800' || f.SaleGroupCode === '192') {
+    <h3><span class="text-danger">*</span> เลือกวิธีการนำเสนอขายกรมธรรม์</h3>
+    <div class="well">
+      <div class="row">
+        <div class="col-sm-3"><label class="radio"><input type="radio" name="saleType" value="1" [(ngModel)]="f.SaleType" /> สาขาธนาคาร</label></div>
+        <div class="col-sm-4"><label class="radio"><input type="radio" name="saleType" value="2" [(ngModel)]="f.SaleType" /> นอกสถานที่ของธนาคาร</label></div>
+      </div>
+    </div>
+  }
+}

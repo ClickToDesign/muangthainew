@@ -1,0 +1,115 @@
+﻿@using MuangThai.Web.Models.AppClass;
+@{
+    Layout = "~/Views/Shared/_LayoutPage.cshtml";
+}
+
+<style>
+    .about_banner {
+        background: url('../../FileResource/About/bg_about.jpg') no-repeat center;
+    }
+</style>
+
+<div ng-controller="NewsList" class="page-news">
+    <section class="p0 container-fluid banner about_banner">
+        <div class="about_banner_opacity">
+            <div class="container">
+                <div class="banner_info_about">
+                    <h1>ข่าวสารและกิจกรรม</h1>
+                    <ul>
+                        <li><a href="~/">หน้าหลัก</a></li>
+                        <li><i class="fa fa-angle-right"></i></li>
+                        <li>ข่าวสารและกิจกรรม</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="search_container faqs_sec">
+        <!-- faqs_sec use for style right side content -->
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 search_result">
+                    <h2>ข่าวสารและกิจกรรม</h2>
+                    @if (AppConfig.IsWebAdmin)
+                    {
+                        <p>&nbsp;</p>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <button ng-click="btnAddClick()" class="btn btn-warning">
+                                    <i class="glyphicon glyphicon-plus"></i>&nbsp;เพิ่มข่าวใหม่
+                                </button>
+                            </div>
+                            <div class="col-sm-8">
+                                <h4 class="text-red">** ควรมีข้อมูลตั้งแต่ 4 หัวข้อข่าวขึ้นไป **</h4>
+                            </div>
+                        </div>
+                    }
+
+                    <ul uib-pagination total-items="totalItems" ng-model="currentPage" ng-change="getNewsData()" max-size="maxSize" class="pagination-sm" first-text="<< หน้าแรก" previous-text="< ย้อนกลับ" next-text="ถัดไป >" last-text="หน้าสุดท้าย >>" boundary-links="true"></ul>
+
+                    <div ng-repeat="item in DataList" ng-cloak class="single_search_result search_result_with_img row">
+                        <div class="col-md-3 img_holder">
+                            <img src="~/{{item.NewsPic}}" ng-show="item.NewsPic!=''" class="img-responsive" alt="">
+                        </div>
+                        <div class="col-md-9 text_holder">
+                            <span>{{item.CreateDate}}</span>
+                            <h4 class="text-blue"><strong>{{item.NewsHeader}}</strong></h4>
+                            <p>{{ Regex(item.NewsDetail) | limitTo:450}} ...</p>
+                            @if (AppConfig.IsWebAdmin)
+                            {
+                                <button ng-click="btnEditClick(item.NewsID)" class="btn btn-warning btn-sm"><i class="glyphicon glyphicon-pencil"></i>&nbsp;แก้ไข</button>
+                                <button ng-click="btnDelClick(item.NewsID)" class="btn btn-danger btn-sm"><i class="glyphicon glyphicon-trash"></i>&nbsp;ลบ</button>
+                            }
+                            <button ng-click="btnDetailClick(item.NewsID)" class="btn btn-info btn-sm">คลิ๊กพื่ออ่านต่อ .. &nbsp;<i class="fa fa-arrow-circle-right"></i></button>
+                        </div>
+                    </div>
+
+                    <ul uib-pagination total-items="totalItems" ng-model="currentPage" ng-change="getNewsData()" max-size="maxSize" class="pagination-sm" first-text="<< หน้าแรก" previous-text="< ย้อนกลับ" next-text="ถัดไป >" last-text="หน้าสุดท้าย >>" boundary-links="true"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (AppConfig.IsWebAdmin)
+    {
+        <div id="modalNewsForm" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title">รายละเอียดข่าวสาร</h4>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <h4 class="text-blue">รูปภาพ :</h4>
+                                <div id="divNewsPic" class="well well-sm">
+                                    <div id="slimNewsPic"></div>
+                                </div>
+                                <h6>** ขนาดภาพแนะนำ 480 x 341 ขึ้นไป **</h6>
+                            </div>
+                            <div class="col-sm-8">
+                                <form>
+                                    <div class="form-group">
+                                        <h4 class="text-blue">หัวข้อข่าว :</h4>
+                                        <input ng-model="Form.HeadText" type="text" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <h4 class="text-blue">รายละเอียด :</h4>
+                                        <div text-angular ng-model="Form.DetailText"></div>
+                                        @*<textarea ng-model="Form.DetailText" class="form-control" rows="10"></textarea>*@
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" ng-disabled="btnModalSubmitText!='บันทึก'">
+                        <button ng-click="btnModalSubmitClick()" type="button" class="btn btn-success"><i class="glyphicon glyphicon-floppy-saved" ng-show="btnModalSubmitText=='บันทึก'"></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnModalSubmitText!='บันทึก'"></i>&nbsp;{{btnModalSubmitText}}</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="glyphicon glyphicon-floppy-remove"></i>&nbsp;ยกเลิก</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

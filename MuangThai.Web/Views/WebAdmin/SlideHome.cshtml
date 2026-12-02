@@ -1,0 +1,80 @@
+﻿
+@{
+    ViewBag.Title = "SlideHome";
+    Layout = "~/Views/Shared/_LayoutSingle.cshtml";
+}
+
+
+<div ng-controller="WA_SlideHome" class="page-slidehome">
+    <section>
+        <div class="container">
+            <h3 class="text-blue"><strong><i class="glyphicon glyphicon-th-large"></i>&nbsp;ข้อมูลสไลด์หน้าแรก</strong></h3>
+            <button ng-click="btnAddClick()" class="btn btn-warning">
+                <i class="glyphicon glyphicon-plus"></i>&nbsp;เพิ่มรายการ
+            </button>
+            <div class="row">
+                <div ng-repeat="item in DataList" ng-cloak class="col-sm-6">
+                    <div class="slidehome-box" style="text-align:left">
+                        <img src="../../{{item.SlidePic}}" class="img-responsive" alt="" />
+                        <h3 class="text-green">{{item.SlideHeadText_1}}</h3>
+                        <h3 class="text-green">{{item.SlideHeadText_2}}</h3>
+                        <hr />
+                        <h4>{{item.SlideDetailText_1}}</h4>
+                        <h4>{{item.SlideDetailText_2}}</h4>
+                        <button ng-click="btnEditClick(item.RowID)" class="btn btn-warning btn-sm"><i class="glyphicon glyphicon-pencil"></i>&nbsp;แก้ไข</button>
+                        <button ng-click="btnDelClick(item.RowID)" class="btn btn-danger btn-sm"><i class="glyphicon glyphicon-trash"></i>&nbsp;ลบ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modalSlideHome" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">รายละเอียดสไลด์</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <h4 class="text-blue">รูปภาพ :</h4>
+                            <div id="divSlideHomePic" class="well well-sm">
+                                <div id="slimSlideHomePic"></div>
+                            </div>
+                            <h6>** ขนาดภาพแนะนำ 1920 x 763 **</h6>
+                        </div>
+                        <div class="col-sm-8">
+                            <form>
+                                <div class="form-group">
+                                    <h4 class="text-blue">หัวข้อบรรทัดที่ 1 :</h4>
+                                    <input ng-model="Form.HeadText1" type="text" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <h4 class="text-blue">หัวข้อบรรทัดที่ 2 :</h4>
+                                    <input ng-model="Form.HeadText2" type="text" class="form-control">
+                                </div>
+                                <hr />
+                                <div class="form-group">
+                                    <h4 class="text-blue">รายละเอียดบรรทัดที่ 1 :</h4>
+                                    <input ng-model="Form.DetailText1" type="text" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <h4 class="text-blue">รายละเอียดบรรทัดที่ 2 :</h4>
+                                    <input ng-model="Form.DetailText2" type="text" class="form-control">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" ng-disabled="btnModalSubmitText!='บันทึก'">
+                    <button ng-click="btnModalSubmitClick()" type="button" class="btn btn-success"><i class="glyphicon glyphicon-floppy-saved" ng-show="btnModalSubmitText=='บันทึก'"></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnModalSubmitText!='บันทึก'"></i>&nbsp;{{btnModalSubmitText}}</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="glyphicon glyphicon-floppy-remove"></i>&nbsp;ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+

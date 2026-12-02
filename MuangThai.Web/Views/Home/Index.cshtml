@@ -1,0 +1,348 @@
+@using MuangThai.Web.Models.AppClass;
+@using MuangThai.Web.Models;
+@{
+                /**/
+
+                Layout = "~/Views/Shared/_LayoutPage.cshtml";
+                List<SlideHomeModel> slideData = (List<SlideHomeModel>)ViewData["SlideData"];
+}
+
+<div class="page-main">
+
+    <section class="p0 container-fluid banner home_banner">
+        <div class="about_banner_opacity">
+            <div class="container">
+                <div class="banner_info_about">
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="check_prem">
+        <a name="check_prem" style="position:absolute;margin-top:-50px"></a>
+        <section ng-controller="CheckPrem" class="welcome_sec">
+            <div class="container">
+                <div class="row">
+                    <div class="get_touch col-sm-12">
+                        <h2>ค้นหาเบี้ยประกันภัยรถยนต์</h2>
+                        <form ng-submit="formSubmit()" class="get-in-touch-form" novalidate="novalidate">
+                            <h3><span class="text-danger">*</span> เลือกประเภทประกันภัยรถยนต์</h3>
+                            <div class="row" style="margin-bottom:0">
+                                <div class="col-sm-7">
+                                    <div class="well" ng-class="Form.JobType=='1'?'well-blue':'well-gray'" ng-click="Form.JobType='1'; jobTypeChange('1')" style="cursor:pointer;margin-bottom:5px">
+                                        <div class="form-inline">
+                                            <label class="radio iradio">
+                                                <input icheck ng-model="Form.JobType" ng-change="jobTypeChange('1')" type="radio" value="1">&nbsp;&nbsp;งานประกันภัยรถยนต์สำหรับลูกค้าทั่วไป
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-5">
+                                    <div class="well" ng-class="Form.JobType=='2'?'well-blue':'well-gray'" ng-click="Form.JobType='2'; jobTypeChange('2')" style="cursor:pointer;margin-bottom:5px">
+                                        <div class="form-inline">
+                                            <label class="radio iradio">
+                                                <input icheck ng-model="Form.JobType" ng-change="jobTypeChange('2')" type="radio" value="2">&nbsp;&nbsp;งานประกันภัยรถยนต์สำหรับลูกค้าโอนเล่มสินเชื่อเงินให้ใจ
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-danger" style="margin-top:0">
+                                <strong>"สำหรับรถยนต์ป้ายแดง (ใช้น้ำมัน) ปีที่จดทะเบียน @DateTime.Now.Year กรุณาติดต่อผู้ดูแลพื้นที่ของ MTI"</strong>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-7">
+                                    <p>&nbsp;</p>
+                                    <a ng-init="imgsrc_toyota='/Content/images/icon-toyota.png'" ng-mouseover="imgsrc_toyota='/Content/images/icon-toyota-over.png'" ng-mouseout="imgsrc_toyota='/Content/images/icon-toyota.png'">
+                                        <img ng-src="{{imgsrc_toyota}}" ng-click="carImageChange('toyota')" style="cursor:pointer" />
+                                    </a>
+                                    <a ng-init="imgsrc_honda='/Content/images/icon-honda.png'" ng-mouseover="imgsrc_honda='/Content/images/icon-honda-over.png'" ng-mouseout="imgsrc_honda='/Content/images/icon-honda.png'">
+                                        <img ng-src="{{imgsrc_honda}}" ng-click="carImageChange('honda')" style="cursor:pointer" />
+                                    </a>
+                                    <a ng-init="imgsrc_nissan='/Content/images/icon-nissan.png'" ng-mouseover="imgsrc_nissan='/Content/images/icon-nissan-over.png'" ng-mouseout="imgsrc_nissan='/Content/images/icon-nissan.png'">
+                                        <img ng-src="{{imgsrc_nissan}}" ng-click="carImageChange('nissan')" style="cursor:pointer" />
+                                    </a>
+                                    <a ng-init="imgsrc_mitsu='/Content/images/icon-mitsubishi.png'" ng-mouseover="imgsrc_mitsu='/Content/images/icon-mitsubishi-over.png'" ng-mouseout="imgsrc_mitsu='/Content/images/icon-mitsubishi.png'">
+                                        <img ng-src="{{imgsrc_mitsu}}" ng-click="carImageChange('mitsubishi')" style="cursor:pointer" />
+                                    </a>
+                                    <a ng-init="imgsrc_mazda='/Content/images/icon-mazda.png'" ng-mouseover="imgsrc_mazda='/Content/images/icon-mazda-over.png'" ng-mouseout="imgsrc_mazda='/Content/images/icon-mazda.png'">
+                                        <img ng-src="{{imgsrc_mazda}}" ng-click="carImageChange('mazda')" style="cursor:pointer" />
+                                    </a>
+                                     <a ng-init="imgsrc_ford='/Content/images/icon-ford.png'" ng-mouseover="imgsrc_ford='/Content/images/icon-ford-over.png'" ng-mouseout="imgsrc_ford='/Content/images/icon-ford.png'">
+                                        <img ng-src="{{imgsrc_ford}}" ng-click="carImageChange('ford')" style="cursor:pointer" />
+                                    </a>
+                                     <a ng-init="imgsrc_isuzu='/Content/images/icon-isuzu.png'" ng-mouseover="imgsrc_isuzu='/Content/images/icon-isuzu-over.png'" ng-mouseout="imgsrc_isuzu='/Content/images/icon-isuzu.png'">
+                                        <img ng-src="{{imgsrc_isuzu}}" ng-click="carImageChange('isuzu')" style="cursor:pointer" />
+                                    </a>
+                                </div>
+                                <div class="col-sm-5">
+                                    <h3><span class="text-danger">*</span> ประเภทรถการใช้งาน</h3>
+                                    <div class="well" style="padding-bottom: 5px">
+                                        <div class="form-inline">
+                                            <label class="radio iradio">
+                                                <input icheck ng-model="Form.CarUse" ng-change="Form.CarUse='1'" id="Form_CarUse1" name="Form_CarUse" type="radio" value="1"> รถยนต์ส่วนบุคคล
+                                            </label>
+                                            <p></p>
+                                            <label class="radio iradio" ng-show="false" ng-cloak>
+                                                <input icheck ng-model="Form.CarUse" ng-change="carUseChang()" id="Form_CarUse2" name="Form_CarUse" type="radio" value="2"> ใช้เพื่อการพาณิชย์หรือให้เช่า
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12">
+
+                                </div>
+                            </div>
+                            <p></p>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>ยี่ห้อ</strong></label>
+                                    <select ng-model="Form.CarBrand" ng-change="carBrandChange()" class="form-control">
+                                        <option ng-selected="Form.CarBrand==''" value="">--- เลือก---</option>
+                                        <option ng-repeat="item in CarBrandList" ng-cloak ng-selected="Form.CarBrand==item.CarBrandID" value="{{item.CarBrandID}}">{{item.CarBrandName}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>รุ่นรถ</strong></label>
+                                    <select ng-model="Form.CarModel" ng-change="carModelChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in CarModelList" ng-cloak value="{{item.CarModelID}}">{{item.CarModelName}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>จังหวัดที่จดทะเบียน</strong></label>
+                                    <select ng-model="Form.CarProv" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in CarProvinceList | orderBy:'PrvName'" ng-selected="Form.CarProv==item.PrvId" ng-cloak value="{{item.PrvId}}">{{item.PrvName}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>ปีที่จดทะเบียน</strong></label>
+                                    <select ng-model="Form.CarYear" ng-change="carYearChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in CarYearList" ng-selected="Form.CarYear==item" ng-cloak value="{{item}}">{{item}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-2">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>ขนาดเครื่องยนต์ (ซีซี)</strong></label>
+                                    <select ng-model="Form.EngineSize" ng-change="engineSizeChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in EngineSizeList" ng-selected="Form.EngineSize==item" ng-cloak value="{{item}}">{{item}}</option>
+                                    </select>
+                                </div>
+
+                            </div>
+                            <p> </p>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>จำนวนประตู</strong></label>
+                                    <select ng-model="Form.DoorSize" ng-change="doorSizeChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in DoorSizeList" ng-selected="Form.DoorSize==item" ng-cloak value="{{item}}">{{item}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>ระบบเกียร์</strong></label>
+                                    <select ng-model="Form.Transmission" ng-change="transmissionChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in TransmissionList" ng-selected="Form.Transmission==item" ng-cloak value="{{item}}">{{item}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong>เชื้อเพลิง</strong></label>
+                                    <select ng-model="Form.FuelType" ng-change="fuelTypeChange()" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in FuelTypeList" ng-selected="Form.FuelType==item.FuelType" ng-cloak value="{{item.FuelType}}">{{item.FuelType}}</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><span class="text-danger">*</span> <strong> ประเภทรถที่จดทะเบียน</strong></label>
+                                    <select ng-model="Form.CarBody" class="form-control">
+                                        <option value="">--- เลือก---</option>
+                                        <option ng-repeat="item in CarBodyList" ng-selected="Form.CarBody==item.code" ng-cloak value="{{item.code}}">{{item.name}}</option>
+                                        @*<option value="sedan">รถเก๋ง, กระบะ 4 ประตู</option>
+                                            <option value="pickup">กระบะ 2 ประตู</option>
+                                            <option value="van">รถตู้</option>*@
+                                    </select>
+                                    @*<h3><span class="text-danger">*</span> ประเภทรถที่จดทะเบียน</h3>
+                                        <div class="well">
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <img ng-src="{{Form.CarBody=='sedan'?'Content/images/icon-sedan-select.png':'Content/images/icon-sedan.png'}}" /><br />
+                                                    <label class="radio iradio"><input icheck ng-model="Form.CarBody" ng-change="carBodyChang('sedan')" type="radio" id="Form_CarBody1" name="Form_CarBody" value="sedan"> รถเก๋ง,กระบะ 4 ประตู</label>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <img ng-src="{{Form.CarBody=='pickup'?'Content/images/icon-pickup-select.png':'Content/images/icon-pickup.png'}}" /><br />
+                                                    <label class="radio iradio"><input icheck ng-model="Form.CarBody" ng-change="carBodyChang('pickup')" type="radio" id="Form_CarBody2" name="Form_CarBody" value="pickup"> กระบะ 2 ประตู</label>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <img ng-src="{{Form.CarBody=='van'?'Content/images/icon-van-select.png':'Content/images/icon-van.png'}}" /><br />
+                                                    <label class="radio iradio"><input icheck ng-model="Form.CarBody" ng-change="carBodyChang('van')" type="radio" id="Form_CarBody3" name="Form_CarBody" value="van"> รถตู้</label>
+                                                </div>
+                                            </div>
+                                        </div>*@
+                                </div>
+                                
+                            </div>
+                              <p> </p>
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <label class="text-blue"><strong>ประเภทการซ่อม</strong></label>
+                                    <div class="row">
+                                        <div class="col-sm-5" ng-repeat="item in Form.RenovTypeList">
+                                            <label class="checkbox icheckbox"><input icheck ng-model="item.ItemChecked" ng-change="renovTypeChange()" type="checkbox" value="{{item.ItemID}}"> {{item.ItemName}}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3><span class="text-danger">*</span> เลือกประเภทกรมธรรม์</h3>
+                            <div class="well">
+                                <div class="row">
+                                    <div ng-repeat="item in Form.PolTypeList"
+                                         ng-if="(Form.JobType=='1'&&item.ItemID!='2_KB2PG'&&item.ItemID!='2_2PBAO'&&item.ItemID!='3_3PBAO')||(Form.JobType=='2'&&item.ItemID!='2_2PBAO'&&item.ItemID!='2_KB2PG'&&item.ItemID!='3_KMTP5'&&item.ItemID!='3_TPSAVE'&&item.ItemID!='3_3PBAO')"
+                                         ng-cloak repeat-end="loadPolTypeEnd()" class="col-sm-4 form-checkbox" ng-hide="(Form.JobType=='1'&&item.ItemID=='2_KB2PG')||item.ItemID=='2_2PBAO'">
+                                        <p>
+                                            <input icheck
+                                                   ng-model="item.ItemChecked" ng-change="polTypeChange()" type="checkbox"
+                                                   value="{{item.ItemID}}"> {{item.ItemName}}
+                                        </p>
+                                    </div>
+
+                                    @*<div ng-repeat="item in Form.PolTypeList"
+                                         ng-if="(Form.JobType=='1'&&item.ItemID!='2_KL2'&&item.ItemID!='2_TF2P16'&&item.ItemID!='2_KB2PG'&&item.ItemID!='2_2PBAO'&&item.ItemID!='3_3PBAO')||(Form.JobType=='2'&&item.ItemID!='2_2PBAO'&&item.ItemID!='3_KMTP5'&&item.ItemID!='3_TPSAVE'&&item.ItemID!='3_3PBAO')"
+                                         ng-cloak repeat-end="loadPolTypeEnd()" class="col-sm-4 form-checkbox" ng-hide="item.ItemID=='2_TF2P16'||item.ItemID=='2_2PSP'||item.ItemID=='2_2PCARE'">
+                                        <p>
+                                            <input icheck
+                                                   ng-model="item.ItemChecked" ng-change="polTypeChange()" type="checkbox"
+                                                   value="{{item.ItemID}}"> {{item.ItemName}}
+                                        </p>
+                                    </div>*@
+
+                                    @*<div ng-repeat="item in Form.PolTypeList" ng-if="(Form.JobType=='1'&&item.ItemID!='2_KL2'&&item.ItemID!='2_TF2P16'&&item.ItemID!='2_2PSP')||(Form.JobType=='2'&&item.ItemID!='3_KMTP5'&&item.ItemID!='3_3PSP'&&item.ItemID!='3_TPSAVE')" ng-cloak repeat-end="loadPolTypeEnd()" class="col-sm-4"
+                                             ng-hide="item.ItemID=='2_TF2P16'||item.ItemID=='2_2PSP'||item.ItemID=='2_2PCARE'||item.ItemID=='3_3PSP'">
+                                            <p ><input icheck ng-model="item.ItemChecked" ng-change="polTypeChange()" type="checkbox" value="{{item.ItemID}}"> {{item.ItemName}}</p>
+                                        </div>*@
+                                </div>
+                            </div>
+                            <div ng-if="Form.SaleGroupCode === '800' || Form.SaleGroupCode === '192'">
+                                <h3><span class="text-danger">*</span> เลือกวิธีการนำเสนอขายกรมธรรม์</h3>
+                                <div class="well">
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <div class="row">
+                                                <div class="col-sm-5">
+                                                    <label class="radio iradio"><input icheck ng-model="Form.SaleType" name="Form_SaleType" type="radio" value="1"> สาขาธนาคาร</label>
+                                                </div>
+                                                <div class="col-sm-7">
+                                                    <label class="radio iradio"><input icheck ng-model="Form.SaleType" name="Form_SaleType" type="radio" value="2"> นอกสถานที่ของธนาคาร</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-3">
+
+                                </div>
+                                <div class="col-sm-1">
+
+                                </div>
+                                <div class="col-sm-7">
+                                    <button type="submit" ng-click="advBoxShow=advBoxShow!=true" class="blue-black" ng-disabled="SubmitText!='ค้นหาเบี้ยประกัน .. คลิ๊ก!!'">
+                                        <h3>
+                                            <span class="fa fa-search" ng-cloak ng-show="SubmitText=='ค้นหาเบี้ยประกัน .. คลิ๊ก!!'"></span>
+                                            <span class="glyphicon glyphicon-refresh spinning" ng-cloak ng-show="SubmitText!='ค้นหาเบี้ยประกัน .. คลิ๊ก!!'"></span> {{ SubmitText }}&nbsp;&nbsp;
+                                        </h3>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="modal fade" id="modalLogin" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <h4 class="modal-title" id="myModalLabel">เข้าสู่ระบบ</h4>
+                        </div>
+                        <div class="modal-body">
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">อีเมล์ / รหัสผู้ใช้ :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Login.Email" type="text" class="form-control" placeholder="Email / Username">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">รหัสผ่าน :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Login.Password" type="password" class="form-control" placeholder="Password">
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button ng-click="btnLoginSubmit()" type="button" class="btn btn-success"><i class="fa fa-unlock-alt" ng-show="BtnLoginText=='เข้าสู่ระบบ'" ng-cloak></i><i class="glyphicon glyphicon-refresh spinning" ng-show="BtnLoginText!='เข้าสู่ระบบ'" ng-cloak></i>&nbsp;{{BtnLoginText}}</button>
+                            <button ng-click="btnGotoRegister()" type="button" class="btn btn-warning"><i class="fa fa-user-plus"></i>&nbsp;สมัครสมาชิก</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="modalRegis" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <h4 class="modal-title" id="myModalLabel">สมัครสมาชิกใหม่</h4>
+                        </div>
+                        <div class="modal-body">
+                            <form class="form-horizontal">
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">ชื่อ-นามสกุล :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Regis.FullName" type="text" class="form-control" placeholder="Full Name">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">อีเมล์ :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Regis.Email" type="text" class="form-control" placeholder="Email">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">รหัสผ่าน :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Regis.Password" type="password" class="form-control" placeholder="Password">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label col-sm-3">ยืนยันรหัสผ่าน :</label>
+                                    <div class="col-sm-8">
+                                        <input ng-model="Regis.ConfPassword" type="password" class="form-control" placeholder="Confirm Password">
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button ng-click="btnRegisSubmit()" type="button" class="btn btn-success"><i class="fa fa-user-plus" ng-show="BtnRegisText=='สมัครสมาชิก'" ng-cloak></i><i class="glyphicon glyphicon-refresh spinning" ng-show="BtnRegisText!='สมัครสมาชิก'" ng-cloak></i>&nbsp;{{BtnRegisText}}</button>
+                            <button ng-click="btnBackToLogin()" type="button" class="btn btn-warning"><i class="fa fa-unlock-alt"></i>&nbsp;กลับไปยังหน้าเข้าสู่ระบบ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </section>
+    </div>
+
+</div>

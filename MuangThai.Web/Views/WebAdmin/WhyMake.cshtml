@@ -1,0 +1,93 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_LayoutSingle.cshtml";
+}
+
+<div ng-controller="WA_WhyMake" class="page-whymake">
+    <section class="welcome_sec">
+        <div class="container">
+            <h3 class="text-blue"><strong><i class="glyphicon glyphicon-th-large"></i>&nbsp;รายการแก้ไขข้อความหัวข้อ</strong></h3>
+            <form ng-submit="formDataHDSubmit()" class="form-lg">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <h4>ข้อความที่ 1 [ขนาดธรรมดา] :</h4>
+                            <input ng-model="DataHD.TextNormal" type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <h4>ข้อความที่ 2 [ขนาดใหญ่] :</h4>
+                            <input ng-model="DataHD.TextLarge" type="text" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success" ng-show="btnFHDSubmitText!=undefined" ng-disabled="btnFHDSubmitText!='บันทึกหัวข้อ'">
+                    <i class="glyphicon glyphicon-floppy-saved" ng-show="btnFHDSubmitText=='บันทึกหัวข้อ'" ng-cloak></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnFHDSubmitText!='บันทึกหัวข้อ'" ng-cloak></i>&nbsp;{{btnFHDSubmitText}}
+                </button>
+            </form>
+            <p>&nbsp;</p>
+            <hr />
+            <h3 class="text-blue"><strong><i class="glyphicon glyphicon-th-large"></i>&nbsp;รายการข้อมูลเนื้อหา</strong></h3>
+            <button ng-click="btnCTAddClick()" class="btn btn-warning">
+                <i class="glyphicon glyphicon-plus"></i>&nbsp;เพิ่มเนื้อหาใหม่
+            </button>
+            <div class="row welcome_details">
+                <div ng-repeat="item in DataContList" ng-cloak class="col-lg-6 col-md-12">
+                    <div class="welcome_item  welcome_item_bottom">
+                        <img src="~/{{item.Picture}}" ng-show="item.Picture!=''" alt="images">
+                        <div class="welcome_info">
+                            <h3>{{item.TextHeader}}</h3>
+                            <p>{{item.TextContent}}</p>
+                            <p>
+                                <div class="pull-right">
+                                    <button ng-click="btnCTEditClick(item.RowID,item.TextHeader,item.TextContent,item.Picture)" class="btn btn-warning btn-sm"><i class="glyphicon glyphicon-pencil"></i>&nbsp;แก้ไข</button>
+                                    <button ng-click="btnCTDelClick(item.RowID)" class="btn btn-danger btn-sm"><i class="glyphicon glyphicon-trash"></i>&nbsp;ลบ</button>
+                                    &nbsp;&nbsp;
+                                </div>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modalWhyMakeCont" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">รายละเอียดข้อมูลเนื้อหา</h4>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <h4 class="text-blue">รูปภาพ :</h4>
+                                <div id="divCTFormPicture" class="well well-sm">                       
+                                    <div id="slimCTFormPicture"></div>                                    
+                                </div>
+                                <h6>** ขนาดภาพแนะนำ 154 x 142 **</h6>
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="form-group">
+                                    <h4 class="text-blue">หัวข้อ :</h4>
+                                    <input ng-model="CTForm.TextHeader" type="text" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <h4 class="text-blue">เนื้อหา :</h4>
+                                    <textarea ng-model="CTForm.TextContent" class="form-control"></textarea>
+                                </div>
+                            </div>
+                        </div>                       
+                    </form>
+                </div>
+                <div class="modal-footer" ng-disabled="btnFCTSubmitText!='บันทึกเนื้อหา'">
+                    <button ng-click="btnFCTSubmitClick()" type="button" class="btn btn-success"><i class="glyphicon glyphicon-floppy-saved" ng-show="btnFCTSubmitText=='บันทึกเนื้อหา'"></i><i class="glyphicon glyphicon-refresh spinning" ng-show="btnFCTSubmitText!='บันทึกเนื้อหา'"></i>&nbsp;{{btnFCTSubmitText}}</button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal"><i class="glyphicon glyphicon-floppy-remove"></i>&nbsp;ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

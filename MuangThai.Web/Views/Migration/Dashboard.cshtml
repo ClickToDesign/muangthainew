@@ -1,0 +1,46 @@
+@{
+    Layout = "~/Views/Shared/_LayoutSingle.cshtml";
+}
+
+<div class="page-memlogin" ng-controller="MigrationDashboardCtrl">
+    <section class="container-fluid">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-3"></div>
+                <div class="col-sm-6">
+                    <div class="pol-box">
+                        <h3 class="text-blue"><i class="fa fa-database"></i> Migration Dashboard</h3>
+                        <hr />
+                        <p>รันสคริปต์ในโฟลเดอร์ <strong>Scripts/Migrations</strong> ที่ยังไม่เคยรัน (เรียงตามชื่อไฟล์)</p>
+                        <div class="form-group">
+                            <button type="button" class="btn btn-primary" ng-click="runMigrations()" ng-disabled="running">
+                                <i class="fa fa-play" ng-show="!running"></i>
+                                <span class="glyphicon glyphicon-refresh spinning" ng-show="running"></span>
+                                &nbsp;{{ running ? 'กำลังรัน...' : 'รัน Migration ที่ค้างอยู่' }}
+                            </button>
+                        </div>
+                        <div class="form-group" ng-show="message" ng-cloak>
+                            <div class="alert" ng-class="success ? 'alert-success' : 'alert-danger'">{{ message }}</div>
+                        </div>
+                        <div class="form-group" ng-show="applied.length > 0" ng-cloak>
+                            <strong>สคริปต์ที่รันแล้ว:</strong>
+                            <ul class="list-unstyled">
+                                <li ng-repeat="f in applied"><i class="fa fa-check text-success"></i> {{ f }}</li>
+                            </ul>
+                        </div>
+                        <div class="form-group" ng-show="errors.length > 0" ng-cloak>
+                            <strong class="text-danger">ข้อผิดพลาด:</strong>
+                            <ul class="list-unstyled">
+                                <li ng-repeat="e in errors"><i class="fa fa-times text-danger"></i> {{ e }}</li>
+                            </ul>
+                        </div>
+                        <small class="pull-right">@MuangThai.Web.Models.AppClass.AppConfig.AppVersion</small>
+                    </div>
+                </div>
+                <div class="col-sm-3"></div>
+            </div>
+        </div>
+    </section>
+    <p><br /><br /></p>
+</div>
+
