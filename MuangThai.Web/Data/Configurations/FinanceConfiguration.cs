@@ -1,0 +1,97 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MuangThai.Web.Models.Entities;
+
+namespace MuangThai.Web.Data.Configurations;
+
+internal sealed class FinanceConfiguration : IEntityTypeConfiguration<Finance>
+{
+    public void Configure(EntityTypeBuilder<Finance> e)
+    {
+        e.ToTable("Finance", "dbo");
+        e.HasKey(x => x.FNID);
+        e.Property(x => x.FNID).ValueGeneratedOnAdd();
+        e.Property(x => x.FNID).HasColumnType("Int");
+        e.Property(x => x.BrokerID).HasColumnType("Int");
+        e.Property(x => x.DocType).HasColumnType("Char(1)");
+        e.Property(x => x.BillCode).HasColumnType("VarChar(20)");
+        e.Property(x => x.RecCode).HasColumnType("VarChar(20)");
+        e.Property(x => x.AppCode).HasColumnType("VarChar(20)");
+        e.Property(x => x.PayCode).HasColumnType("VarChar(20)");
+        e.Property(x => x.DocRef).HasColumnType("VarChar(20)");
+        e.Property(x => x.DocTax).HasColumnType("VarChar(20)");
+        e.Property(x => x.TypeStatus).HasColumnType("VarChar(1)");
+        e.Property(x => x.TranDate).HasColumnType("Date");
+        e.Property(x => x.CreditDay).HasColumnType("SmallInt");
+        e.Property(x => x.DueDate).HasColumnType("Date");
+        e.Property(x => x.JournalID).HasColumnType("Int");
+        e.Property(x => x.Prefix).HasColumnType("VarChar(30)");
+        e.Property(x => x.Code).HasColumnType("VarChar(20)");
+        e.Property(x => x.Name).HasColumnType("VarChar(150)");
+        e.Property(x => x.BillName).HasColumnType("VarChar(150)");
+        e.Property(x => x.Address).HasColumnType("VarChar(150)");
+        e.Property(x => x.SubDist).HasColumnType("VarChar(50)");
+        e.Property(x => x.District).HasColumnType("VarChar(50)");
+        e.Property(x => x.Province).HasColumnType("VarChar(50)");
+        e.Property(x => x.ZipCode).HasColumnType("VarChar(5)");
+        e.Property(x => x.Phone).HasColumnType("VarChar(50)");
+        e.Property(x => x.Fax).HasColumnType("VarChar(30)");
+        e.Property(x => x.Mobile).HasColumnType("VarChar(15)");
+        e.Property(x => x.PremNet).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PremDty).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PremTax).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PremStm).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.WHTBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.CustRateBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentRateBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentRateAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentWHTBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentWHTAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentExcessBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentExcessAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentExcWHTBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.AgentExcWHTAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.OtherPayBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayRateBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayRateAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayWHTBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayWHTAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayWHTDisBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayWHTDisAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcessBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcessAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcWHTBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcWHTAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcWHTDisBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcWHTDisAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.OtherRecBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PremStmAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayCheque).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayCreditCard).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayTransfer).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayCash).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayCounter).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayDuty).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayFees).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayLack).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayExcess).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayOther).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.FineRateBaht).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.PayAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.ReceiptAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.WHTAmount).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.SumBalance).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.ReceiptBalance).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.WHTBalance).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.DutyBalance).HasColumnType("Decimal(18,2)");
+        e.Property(x => x.Remark).HasColumnType("Text");
+        e.Property(x => x.Status).HasColumnType("Char(1)");
+        e.Property(x => x.CreateBy).HasColumnType("Int");
+        e.Property(x => x.CreateDate).HasColumnType("DateTime");
+        e.Property(x => x.CreateName).HasColumnType("VarChar(250)");
+        e.Property(x => x.UpdateBy).HasColumnType("Int");
+        e.Property(x => x.UpdateDate).HasColumnType("DateTime");
+        e.Property(x => x.UpdateName).HasColumnType("VarChar(250)");
+        e.HasOne(x => x.Broker).WithMany(x => x.Finances).HasForeignKey(x => x.BrokerID).HasPrincipalKey(x => x.BrokerID).OnDelete(DeleteBehavior.NoAction);
+    }
+}

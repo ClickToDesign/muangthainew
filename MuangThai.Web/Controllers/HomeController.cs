@@ -1,7 +1,9 @@
 using MuangThai.Web.Models;
 using MuangThai.Web.Models.AppClass;
-using MuangThai.Web.Models.DB;
+using MuangThai.Web.Data;
 using System;
+using Microsoft.AspNetCore.Authorization;
+using MuangThai.Web.Authentication.Policies;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -10,58 +12,15 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace MuangThai.Web.Controllers
 {
+    [Route("api/[controller]/[action]")]
     public class HomeController : LegacyController
     {
-        public ActionResult Index()
-        {
-            // เปิดใช้ UI ใหม่ (Angular) ด้วย Features:UseAngularSpa=true (ค่าเริ่มต้นคือหน้า Razor/AngularJS เดิม)
-            if (string.Equals(AppHttp.Config["Features:UseAngularSpa"], "true", StringComparison.OrdinalIgnoreCase))
-                return Redirect("/app/");
-            if (AppConfig.IsMember)
-            {
-                List<SlideHomeModel> model = new List<SlideHomeModel>();
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-
-                model = (from c in db.WB_SlideHomes
-                         select new SlideHomeModel
-                         {
-                             HeadText1 = c.SlideHeadText_1,
-                             HeadText2 = c.SlideHeadText_2,
-                             DetailText1 = c.SlideDetailText_1,
-                             DetailText2 = c.SlideDetailText_2,
-                             SlidePic = c.SlidePic
-                         }).ToList();
-
-                // --
-                ViewData["SlideData"] = model;
-                return View();
-            }
-            else {
-                return Redirect("member/#/login");
-            }
-        }
-        public ActionResult Main()
-        {
-            return View();
-        }
-
-        public ActionResult Error()
-        {
-            return View();
-        }
-
-        [Route("Contact")]
-        public ActionResult Contact()
-        {
-            return View();
-        }
-
         [HttpGet]
         public JsonResult Contact_GetData()
         {
             try
             {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 WBContactModel model = new WBContactModel();
                 var q = from c in db.WB_Contacts select c;
 
@@ -86,6 +45,7 @@ namespace MuangThai.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = MtiPolicies.Admin)]
         public JsonResult Contact_Submit(WBContactModel model)
         {
             bool action = true;
@@ -94,7 +54,7 @@ namespace MuangThai.Web.Controllers
             {
                 try
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var q = from c in db.WB_Contacts select c;
                     foreach (var item in q)
                     {
@@ -108,7 +68,7 @@ namespace MuangThai.Web.Controllers
                         item.Latitude = model.Latitude;
                         item.Longitude = model.Longitude;
                     }
-                    db.SubmitChanges();
+                    db.SaveChanges();
                 }
                 catch (Exception e)
                 {
@@ -134,7 +94,7 @@ namespace MuangThai.Web.Controllers
 
             try
             {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 var q = (from c in db.WB_Contacts select c).Single();
                 if (!string.IsNullOrEmpty(q.Email))
                 {
@@ -177,7 +137,7 @@ namespace MuangThai.Web.Controllers
 
             try
             {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 var q = (from c in db.WB_Contacts select c).Single();
                 if (!string.IsNullOrEmpty(q.Email))
                 {
@@ -214,18 +174,12 @@ namespace MuangThai.Web.Controllers
         }
 
 
-        [Route("About")]
-        public ActionResult About()
-        {
-            return View();
-        }
-
         [HttpGet]
         public JsonResult About_GetData()
         {
             try
             {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 var data = from c in db.WB_Abouts orderby c.RowID ascending select new { c.RowID, c.AboutDetail, c.AboutPic };
                 return Json(data, JsonRequestBehavior.AllowGet);
             }
@@ -236,6 +190,7 @@ namespace MuangThai.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = MtiPolicies.Admin)]
         public JsonResult About_Submit(int rowID, string aboutDetail)
         {
             bool action = true;
@@ -244,10 +199,10 @@ namespace MuangThai.Web.Controllers
             {
                 try
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var q = (from c in db.WB_Abouts where c.RowID == rowID select c).Single();
                     q.AboutDetail = aboutDetail;
-                    db.SubmitChanges();
+                    db.SaveChanges();
                 }
                 catch (Exception e)
                 {

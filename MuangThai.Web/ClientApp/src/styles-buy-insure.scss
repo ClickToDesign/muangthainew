@@ -1,0 +1,256 @@
+
+                                            .page-buyinsure .cp-buy-header { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 12px 16px; margin-top: 12px; padding: 12px 14px; background: #fffaf3; border: 1px solid #f0d9b5; border-radius: 6px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                                            .page-buyinsure .cp-buy-header-left { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; gap: 10px; -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+                                            .page-buyinsure .cp-buy-check { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; margin: 0; font-weight: normal; cursor: pointer; min-height: 44px; }
+                                            .page-buyinsure .cp-buy-check .iradio { margin: 0 8px 0 0; }
+                                            .page-buyinsure .cp-buy-label { color: #2c3e50; font-size: 1.15em; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+                                            .page-buyinsure .cp-buy-price { color: #e67e22; font-size: 1.25em; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+                                            .page-buyinsure .cp-buy-price.is-pending { color: #a67c00; font-size: 1.05em; font-weight: 600; }
+                                            .page-buyinsure .cp-buy-header-right { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; gap: 8px; color: #7a5a2b; font-size: 0.92em; line-height: 1.35; text-align: right; -webkit-box-flex: 0; -ms-flex: 0 1 auto; flex: 0 1 auto; max-width: 100%; }
+                                            .page-buyinsure .cp-buy-header-right .fa { color: #e67e22; font-size: 1.05em; }
+                                            .page-buyinsure .cp-buy-prorata { margin: 0; }
+                                            .page-buyinsure .cp-buy-prorata.is-pending { color: #a67c00; font-weight: 600; }
+                                            @media (max-width: 767px) {
+                                                .page-buyinsure .cp-buy-header { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: stretch; -ms-flex-align: stretch; align-items: stretch; }
+                                                .page-buyinsure .cp-buy-header-left { -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                                                .page-buyinsure .cp-buy-header-right { text-align: left; -webkit-box-pack: start; -ms-flex-pack: start; justify-content: flex-start; }
+                                                .page-buyinsure .cp-buy-label { white-space: normal; }
+                                            }
+                                        
+
+                                            .page-buyinsure .cp-coverage-panel { clear: both; margin-top: 18px; padding: 16px 16px 8px; background: #f0f7fc; border: 1px solid #cfe6f5; border-radius: 6px; }
+                                            .page-buyinsure .cp-coverage-title { margin: 0 0 4px; color: #2f7eb8; font-size: 1.15em; font-weight: 600; }
+                                            .page-buyinsure .cp-coverage-hint { margin: 0 0 14px; color: #5a6b7b; font-size: 0.92em; line-height: 1.45; }
+                                            .page-buyinsure .cp-coverage-cards { display: block; }
+                                            .page-buyinsure .cp-coverage-card { margin: 0 0 12px; background: #fff; border: 1px solid #d7e3ee; border-radius: 6px; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+                                            .page-buyinsure .cp-coverage-card.is-selected { background: #eaf5fc; border-color: #52a0e0; box-shadow: 0 0 0 1px #52a0e0; }
+                                            .page-buyinsure .cp-coverage-card-head { display: block; cursor: pointer; padding: 14px 16px; margin: 0; font-weight: normal; min-height: 44px; }
+                                            .page-buyinsure .cp-coverage-card-head:hover { background: rgba(82,160,224,.06); }
+                                            .page-buyinsure .cp-coverage-card.is-selected .cp-coverage-card-head:hover { background: transparent; }
+                                            .page-buyinsure .cp-coverage-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; clip: rect(0,0,0,0); }
+                                            .page-buyinsure .cp-coverage-input:focus + .cp-coverage-card-main .cp-coverage-radio { outline: 2px solid #2f7eb8; outline-offset: 2px; }
+                                            .page-buyinsure .cp-coverage-card-main { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; gap: 12px; }
+                                            .page-buyinsure .cp-coverage-radio { -webkit-box-flex: 0; -ms-flex: 0 0 20px; flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; border: 2px solid #8aa4b8; border-radius: 50%; background: #fff; position: relative; }
+                                            .page-buyinsure .cp-coverage-card.is-selected .cp-coverage-radio { border-color: #52a0e0; }
+                                            .page-buyinsure .cp-coverage-card.is-selected .cp-coverage-radio:after { content: ''; position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: #52a0e0; }
+                                            .page-buyinsure .cp-coverage-card-copy { -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+                                            .page-buyinsure .cp-coverage-card-title { display: block; color: #2c3e50; font-size: 1em; font-weight: 600; line-height: 1.35; margin: 0 0 4px; }
+                                            .page-buyinsure .cp-coverage-card-desc { display: block; color: #667788; font-size: 0.88em; line-height: 1.45; margin: 0; }
+                                            .page-buyinsure .cp-coverage-badge { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; background: #52a0e0; color: #fff; font-size: 0.75em; font-weight: 600; letter-spacing: .02em; }
+                                            .page-buyinsure .cp-coverage-card-body { padding: 0 16px 14px 48px; border-top: 1px solid #dce8f2; margin-top: 0; }
+                                            .page-buyinsure .cp-coverage-card.is-selected .cp-coverage-card-body { border-top-color: #b9d8ef; }
+                                            .page-buyinsure .cp-coverage-fields { margin-top: 12px; }
+                                            .page-buyinsure .cp-coverage-field { margin-bottom: 10px; }
+                                            .page-buyinsure .cp-coverage-field > label { display: block; margin: 0 0 6px; color: #3d5568; font-size: 0.9em; font-weight: 600; }
+                                            .page-buyinsure .cp-coverage-field .form-control { height: 38px; border-color: #c5d6e4; background: #fff; }
+                                            .page-buyinsure .cp-coverage-field .form-control[readonly] { background: #f7fafc; cursor: default; }
+                                            .page-buyinsure .cp-coverage-field .datepicker-cpeffdate,
+                                            .page-buyinsure .cp-coverage-field .datepicker-cpexpdate { background: #fff !important; cursor: pointer; }
+                                            .page-buyinsure .cp-coverage-meta { margin: 4px 0 0; color: #2f7eb8; font-size: 0.92em; }
+                                            .page-buyinsure .cp-coverage-alert { margin: 8px 0 0; padding: 8px 10px; border-radius: 4px; font-size: 0.9em; line-height: 1.4; }
+                                            .page-buyinsure .cp-coverage-alert-warn { background: #fff8e6; border: 1px solid #f0d58a; color: #8a6d1a; }
+                                            .page-buyinsure .cp-coverage-alert-error { background: #fdf2f2; border: 1px solid #e8b4b4; color: #a94442; }
+                                            .page-buyinsure .cp-prorata-box { margin: 0 0 12px; background: #fffaf3; border: 1px solid #f0d9b5; border-radius: 6px; overflow: hidden; }
+                                            .page-buyinsure .cp-prorata-box-head { margin: 0; padding: 10px 14px; background: #fff1d6; border-bottom: 1px solid #f0d58a; color: #8a6d1a; text-align: center; font-size: 1em; font-weight: 600; }
+                                            .page-buyinsure .cp-prorata-box-body { padding: 16px 14px; text-align: center; }
+                                            .page-buyinsure .cp-prorata-amount { margin: 0 0 8px; color: #e67e22; font-size: 1.85em; font-weight: 700; line-height: 1.25; }
+                                            .page-buyinsure .cp-prorata-desc { margin: 0 0 12px; color: #7a5a2b; font-size: 0.92em; line-height: 1.45; }
+                                            .page-buyinsure .cp-prorata-days { display: inline-block; margin: 0; padding: 4px 12px; background: #fff8e6; border: 1px solid #f0d58a; border-radius: 999px; color: #a67c00; font-size: 0.9em; font-weight: 600; }
+                                            @media (min-width: 768px) {
+                                                .page-buyinsure .cp-coverage-fields { display: -webkit-box; display: -ms-flexbox; display: flex; gap: 12px; }
+                                                .page-buyinsure .cp-coverage-field { -webkit-box-flex: 1; -ms-flex: 1 1 0; flex: 1 1 0; margin-bottom: 8px; }
+                                                .page-buyinsure .cp-coverage-card-body { padding-left: 48px; }
+                                            }
+                                            @media (max-width: 767px) {
+                                                .page-buyinsure .cp-coverage-panel { padding: 12px; }
+                                                .page-buyinsure .cp-coverage-card-body { padding: 0 12px 12px 12px; }
+                                                .page-buyinsure .cp-coverage-card-head { padding: 12px; }
+                                                .page-buyinsure .cp-prorata-amount { font-size: 1.6em; }
+                                            }
+                                            @media (prefers-reduced-motion: reduce) {
+                                                .page-buyinsure .cp-coverage-card { transition: none; }
+                                            }
+                                        
+
+                                            .page-buyinsure .cp-accept-box { margin-top: 8px; padding: 12px 14px; border-radius: 6px; border: 1px solid #e8b4b4; background: #fdf2f2; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+                                            .page-buyinsure .cp-accept-box.is-accepted { border-color: #a3d4a8; background: #eef9ef; }
+                                            .page-buyinsure .cp-accept-box .cp-accept-label { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; gap: 10px; margin: 0; font-weight: normal; cursor: pointer; min-height: 44px; }
+                                            .page-buyinsure .cp-accept-box .cp-accept-text { color: #a94442; font-size: 0.98em; line-height: 1.45; }
+                                            .page-buyinsure .cp-accept-box.is-accepted .cp-accept-text { color: #3c763d; font-weight: 600; }
+                                            @media (prefers-reduced-motion: reduce) {
+                                                .page-buyinsure .cp-accept-box { transition: none; }
+                                            }
+                                        
+
+                .page-buyinsure .cp-confirm-modal .modal-dialog { width: auto; max-width: 640px; margin: 24px auto; }
+                .page-buyinsure .cp-confirm-modal .modal-content { border: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 28px rgba(47,126,184,.18); }
+                .page-buyinsure .cp-confirm-modal .modal-header { background: #2f7eb8; color: #fff; border: 0; padding: 14px 18px; }
+                .page-buyinsure .cp-confirm-modal .modal-header .close { color: #fff; opacity: .95; text-shadow: none; margin-top: 2px; }
+                .page-buyinsure .cp-confirm-modal .modal-title { font-size: 1.12em; font-weight: 600; margin: 0; line-height: 1.35; }
+                .page-buyinsure .cp-confirm-modal .modal-title .fa { margin-right: 8px; }
+                .page-buyinsure .cp-confirm-modal .modal-body { padding: 16px 18px 10px; background: #f0f7fc; }
+                .page-buyinsure .cp-confirm-subtitle { margin: 0 0 14px; color: #5a6b7b; font-size: 0.92em; line-height: 1.45; }
+                .page-buyinsure .cp-confirm-subtitle .fa { margin-right: 6px; color: #2f7eb8; }
+                .page-buyinsure .cp-confirm-card { background: #fff; border: 1px solid #d7e3ee; border-radius: 6px; padding: 14px 16px; margin: 0 0 12px; }
+                .page-buyinsure .cp-confirm-card.is-cp { background: #fffaf3; border-color: #f0d9b5; }
+                .page-buyinsure .cp-confirm-card-head { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+                .page-buyinsure .cp-confirm-card-title { margin: 0; color: #2f7eb8; font-size: 1.02em; font-weight: 600; }
+                .page-buyinsure .cp-confirm-card-title .fa { margin-right: 6px; }
+                .page-buyinsure .cp-confirm-card.is-cp .cp-confirm-card-title { color: #8a6d1a; }
+                .page-buyinsure .cp-confirm-card.is-cp .cp-confirm-card-title .fa { color: #e67e22; }
+                .page-buyinsure .cp-confirm-prem { color: #2f7eb8; font-size: 1.2em; font-weight: 700; white-space: nowrap; }
+                .page-buyinsure .cp-confirm-card.is-cp .cp-confirm-prem { color: #e67e22; }
+                .page-buyinsure .cp-confirm-grid { display: -webkit-box; display: -ms-flexbox; display: flex; gap: 12px 18px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                .page-buyinsure .cp-confirm-grid > div { -webkit-box-flex: 1; -ms-flex: 1 1 220px; flex: 1 1 220px; min-width: 0; color: #3d5568; font-size: 0.92em; line-height: 1.45; }
+                .page-buyinsure .cp-confirm-grid label { display: block; margin: 0 0 2px; color: #5a6b7b; font-weight: 500; font-size: 0.92em; }
+                .page-buyinsure .cp-confirm-grid strong { color: #2c3e50; font-weight: 700; }
+                .page-buyinsure .cp-confirm-days-real { color: #3c763d !important; }
+                .page-buyinsure .cp-confirm-total { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 12px; margin: 4px 0 8px; padding: 14px 16px; background: #2f7eb8; border: 1px solid #2780b8; border-radius: 6px; color: #fff; }
+                .page-buyinsure .cp-confirm-total-label { margin: 0; font-size: 0.98em; font-weight: 600; line-height: 1.3; }
+                .page-buyinsure .cp-confirm-total-sub { display: block; font-size: 0.82em; font-weight: 500; opacity: .9; margin-top: 2px; }
+                .page-buyinsure .cp-confirm-total-value { margin: 0; font-size: 1.4em; font-weight: 700; white-space: nowrap; color: #ffe9a8; }
+                .page-buyinsure .cp-confirm-modal .modal-footer { border-top: 1px solid #cfe6f5; background: #fff; padding: 12px 18px 16px; text-align: right; }
+                .page-buyinsure .cp-confirm-modal .modal-footer .btn { min-width: 140px; min-height: 42px; margin: 4px 0 4px 8px; border-radius: 6px; font-weight: 600; }
+                .page-buyinsure .cp-confirm-modal .btn-close-window { background: #f7fafc; border-color: #c5d6e4; color: #3d5568; }
+                .page-buyinsure .cp-confirm-modal .btn-pay-continue { background: #52a0e0; border-color: #52a0e0; color: #fff; }
+                .page-buyinsure .cp-confirm-modal .btn-pay-continue:hover { background: #2f7eb8; border-color: #2f7eb8; }
+                .page-buyinsure .cp-confirm-modal .btn-pay-continue .fa { margin-right: 6px; }
+                .page-buyinsure .cp-confirm-modal .btn-pay-continue[disabled] { opacity: .65; }
+                @media (max-width: 767px) {
+                    .page-buyinsure .cp-confirm-modal .modal-dialog { margin: 10px; max-width: none; }
+                    .page-buyinsure .cp-confirm-card-head { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; }
+                    .page-buyinsure .cp-confirm-total { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; }
+                    .page-buyinsure .cp-confirm-modal .modal-footer { text-align: center; }
+                    .page-buyinsure .cp-confirm-modal .modal-footer .btn { display: block; width: 100%; margin: 6px 0; }
+                }
+            
+
+/* หน้ารายละเอียดใบคำขอ */
+
+                                    .page-memlogin .cp-buy-header { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 12px 16px; margin-top: 12px; padding: 12px 14px; background: #fffaf3; border: 1px solid #f0d9b5; border-radius: 6px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                                    .page-memlogin .cp-buy-header-left { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; gap: 10px; -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+                                    .page-memlogin .cp-buy-check { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; margin: 0; font-weight: normal; min-height: 44px; cursor: default; }
+                                    .page-memlogin .cp-buy-check .iradio { margin: 0 8px 0 0; }
+                                    .page-memlogin .cp-buy-label { color: #2c3e50; font-size: 1.15em; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+                                    .page-memlogin .cp-buy-price { color: #e67e22; font-size: 1.25em; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+                                    .page-memlogin .cp-buy-price.is-pending { color: #a67c00; font-size: 1.05em; font-weight: 600; }
+                                    .page-memlogin .cp-buy-header-right { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; gap: 8px; color: #7a5a2b; font-size: 0.92em; line-height: 1.35; text-align: right; -webkit-box-flex: 0; -ms-flex: 0 1 auto; flex: 0 1 auto; max-width: 100%; }
+                                    .page-memlogin .cp-buy-header-right .fa { color: #e67e22; font-size: 1.05em; }
+                                    .page-memlogin .cp-buy-prorata { margin: 0; }
+                                    .page-memlogin .cp-buy-prorata.is-pending { color: #a67c00; font-weight: 600; }
+                                    @media (max-width: 767px) {
+                                        .page-memlogin .cp-buy-header { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: stretch; -ms-flex-align: stretch; align-items: stretch; }
+                                        .page-memlogin .cp-buy-header-left { -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                                        .page-memlogin .cp-buy-header-right { text-align: left; -webkit-box-pack: start; -ms-flex-pack: start; justify-content: flex-start; }
+                                        .page-memlogin .cp-buy-label { white-space: normal; }
+                                    }
+                                
+
+                                    .page-memlogin .cp-coverage-panel { clear: both; margin-top: 18px; padding: 16px 16px 8px; background: #f0f7fc; border: 1px solid #cfe6f5; border-radius: 6px; }
+                                    .page-memlogin .cp-coverage-title { margin: 0 0 4px; color: #2f7eb8; font-size: 1.15em; font-weight: 600; }
+                                    .page-memlogin .cp-coverage-hint { margin: 0 0 14px; color: #5a6b7b; font-size: 0.92em; line-height: 1.45; }
+                                    .page-memlogin .cp-coverage-card { margin: 0 0 12px; background: #fff; border: 1px solid #d7e3ee; border-radius: 6px; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+                                    .page-memlogin .cp-coverage-card.is-selected { background: #eaf5fc; border-color: #52a0e0; box-shadow: 0 0 0 1px #52a0e0; }
+                                    .page-memlogin .cp-coverage-card-head { display: block; cursor: pointer; padding: 14px 16px; margin: 0; font-weight: normal; min-height: 44px; }
+                                    .page-memlogin .cp-coverage-panel.is-readonly .cp-coverage-card-head { cursor: default; }
+                                    .page-memlogin .cp-coverage-card-head:hover { background: rgba(82,160,224,.06); }
+                                    .page-memlogin .cp-coverage-panel.is-readonly .cp-coverage-card-head:hover,
+                                    .page-memlogin .cp-coverage-card.is-selected .cp-coverage-card-head:hover { background: transparent; }
+                                    .page-memlogin .cp-coverage-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; clip: rect(0,0,0,0); }
+                                    .page-memlogin .cp-coverage-input:focus + .cp-coverage-card-main .cp-coverage-radio { outline: 2px solid #2f7eb8; outline-offset: 2px; }
+                                    .page-memlogin .cp-coverage-card-main { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; gap: 12px; }
+                                    .page-memlogin .cp-coverage-radio { -webkit-box-flex: 0; -ms-flex: 0 0 20px; flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; border: 2px solid #8aa4b8; border-radius: 50%; background: #fff; position: relative; }
+                                    .page-memlogin .cp-coverage-card.is-selected .cp-coverage-radio { border-color: #52a0e0; }
+                                    .page-memlogin .cp-coverage-card.is-selected .cp-coverage-radio:after { content: ''; position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: #52a0e0; }
+                                    .page-memlogin .cp-coverage-card-copy { -webkit-box-flex: 1; -ms-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+                                    .page-memlogin .cp-coverage-card-title { color: #2c3e50; font-size: 1em; font-weight: 600; line-height: 1.35; margin: 0 0 4px; display: block; }
+                                    .page-memlogin .cp-coverage-card-desc { color: #667788; font-size: 0.88em; line-height: 1.45; margin: 0; display: block; }
+                                    .page-memlogin .cp-coverage-badge { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; background: #52a0e0; color: #fff; font-size: 0.75em; font-weight: 600; }
+                                    .page-memlogin .cp-coverage-card-body { padding: 0 16px 14px 48px; border-top: 1px solid #dce8f2; }
+                                    .page-memlogin .cp-coverage-card.is-selected .cp-coverage-card-body { border-top-color: #b9d8ef; }
+                                    .page-memlogin .cp-coverage-fields { margin-top: 12px; }
+                                    .page-memlogin .cp-coverage-field { margin-bottom: 10px; }
+                                    .page-memlogin .cp-coverage-field > label { display: block; margin: 0 0 6px; color: #3d5568; font-size: 0.9em; font-weight: 600; }
+                                    .page-memlogin .cp-coverage-field .form-control { height: 38px; border-color: #c5d6e4; background: #fff; }
+                                    .page-memlogin .cp-coverage-field .form-control[readonly],
+                                    .page-memlogin .cp-coverage-field .form-control[disabled] { background: #f7fafc; cursor: default; }
+                                    .page-memlogin .cp-coverage-panel:not(.is-readonly) .cp-coverage-field .datepicker-cpeffdate,
+                                    .page-memlogin .cp-coverage-panel:not(.is-readonly) .cp-coverage-field .datepicker-cpexpdate { background: #fff !important; cursor: pointer; }
+                                    .page-memlogin .cp-coverage-meta { margin: 4px 0 0; color: #2f7eb8; font-size: 0.92em; }
+                                    .page-memlogin .cp-coverage-alert { margin: 8px 0 0; padding: 8px 10px; border-radius: 4px; font-size: 0.9em; line-height: 1.4; }
+                                    .page-memlogin .cp-coverage-alert-warn { background: #fff8e6; border: 1px solid #f0d58a; color: #8a6d1a; }
+                                    .page-memlogin .cp-coverage-alert-error { background: #fdf2f2; border: 1px solid #e8b4b4; color: #a94442; }
+                                    .page-memlogin .cp-prorata-box { margin: 0 0 12px; background: #fffaf3; border: 1px solid #f0d9b5; border-radius: 6px; overflow: hidden; }
+                                    .page-memlogin .cp-prorata-box-head { margin: 0; padding: 10px 14px; background: #fff1d6; border-bottom: 1px solid #f0d58a; color: #8a6d1a; text-align: center; font-size: 1em; font-weight: 600; }
+                                    .page-memlogin .cp-prorata-box-body { padding: 16px 14px; text-align: center; }
+                                    .page-memlogin .cp-prorata-amount { margin: 0 0 8px; color: #e67e22; font-size: 1.85em; font-weight: 700; line-height: 1.25; }
+                                    .page-memlogin .cp-prorata-desc { margin: 0 0 12px; color: #7a5a2b; font-size: 0.92em; line-height: 1.45; }
+                                    .page-memlogin .cp-prorata-days { display: inline-block; margin: 0; padding: 4px 12px; background: #fff8e6; border: 1px solid #f0d58a; border-radius: 999px; color: #a67c00; font-size: 0.9em; font-weight: 600; }
+                                    @media (min-width: 768px) {
+                                        .page-memlogin .cp-coverage-fields { display: -webkit-box; display: -ms-flexbox; display: flex; gap: 12px; }
+                                        .page-memlogin .cp-coverage-field { -webkit-box-flex: 1; -ms-flex: 1 1 0; flex: 1 1 0; margin-bottom: 8px; }
+                                    }
+                                    @media (max-width: 767px) {
+                                        .page-memlogin .cp-coverage-panel { padding: 12px; }
+                                        .page-memlogin .cp-coverage-card-body { padding: 0 12px 12px 12px; }
+                                        .page-memlogin .cp-coverage-card-head { padding: 12px; }
+                                        .page-memlogin .cp-prorata-amount { font-size: 1.6em; }
+                                    }
+                                    @media (prefers-reduced-motion: reduce) {
+                                        .page-memlogin .cp-coverage-card { transition: none; }
+                                    }
+                                
+
+                                    .page-memlogin .cp-accept-box { margin-top: 8px; padding: 12px 14px; border-radius: 6px; border: 1px solid #e8b4b4; background: #fdf2f2; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+                                    .page-memlogin .cp-accept-box.is-accepted { border-color: #a3d4a8; background: #eef9ef; }
+                                    .page-memlogin .cp-accept-box.is-readonly { cursor: default; opacity: .95; }
+                                    .page-memlogin .cp-accept-box .cp-accept-label { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; gap: 10px; margin: 0; font-weight: normal; cursor: pointer; min-height: 44px; }
+                                    .page-memlogin .cp-accept-box.is-readonly .cp-accept-label { cursor: default; }
+                                    .page-memlogin .cp-accept-box .cp-accept-text { color: #a94442; font-size: 0.98em; line-height: 1.45; }
+                                    .page-memlogin .cp-accept-box.is-accepted .cp-accept-text { color: #3c763d; font-weight: 600; }
+                                    @media (prefers-reduced-motion: reduce) {
+                                        .page-memlogin .cp-accept-box { transition: none; }
+                                    }
+                                
+
+                .page-memlogin .cp-confirm-modal .modal-dialog { width: auto; max-width: 640px; margin: 24px auto; }
+                .page-memlogin .cp-confirm-modal .modal-content { border: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 28px rgba(47,126,184,.18); }
+                .page-memlogin .cp-confirm-modal .modal-header { background: #2f7eb8; color: #fff; border: 0; padding: 14px 18px; }
+                .page-memlogin .cp-confirm-modal .modal-header .close { color: #fff; opacity: .95; text-shadow: none; margin-top: 2px; }
+                .page-memlogin .cp-confirm-modal .modal-title { font-size: 1.12em; font-weight: 600; margin: 0; line-height: 1.35; }
+                .page-memlogin .cp-confirm-modal .modal-title .fa { margin-right: 8px; }
+                .page-memlogin .cp-confirm-modal .modal-body { padding: 16px 18px 10px; background: #f0f7fc; }
+                .page-memlogin .cp-confirm-subtitle { margin: 0 0 14px; color: #5a6b7b; font-size: 0.92em; line-height: 1.45; }
+                .page-memlogin .cp-confirm-subtitle .fa { margin-right: 6px; color: #2f7eb8; }
+                .page-memlogin .cp-confirm-card { background: #fff; border: 1px solid #d7e3ee; border-radius: 6px; padding: 14px 16px; margin: 0 0 12px; }
+                .page-memlogin .cp-confirm-card.is-cp { background: #fffaf3; border-color: #f0d9b5; }
+                .page-memlogin .cp-confirm-card-head { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+                .page-memlogin .cp-confirm-card-title { margin: 0; color: #2f7eb8; font-size: 1.02em; font-weight: 600; }
+                .page-memlogin .cp-confirm-card-title .fa { margin-right: 6px; }
+                .page-memlogin .cp-confirm-card.is-cp .cp-confirm-card-title { color: #8a6d1a; }
+                .page-memlogin .cp-confirm-card.is-cp .cp-confirm-card-title .fa { color: #e67e22; }
+                .page-memlogin .cp-confirm-prem { color: #2f7eb8; font-size: 1.2em; font-weight: 700; white-space: nowrap; }
+                .page-memlogin .cp-confirm-card.is-cp .cp-confirm-prem { color: #e67e22; }
+                .page-memlogin .cp-confirm-grid { display: -webkit-box; display: -ms-flexbox; display: flex; gap: 12px 18px; -ms-flex-wrap: wrap; flex-wrap: wrap; }
+                .page-memlogin .cp-confirm-grid > div { -webkit-box-flex: 1; -ms-flex: 1 1 220px; flex: 1 1 220px; min-width: 0; color: #3d5568; font-size: 0.92em; line-height: 1.45; }
+                .page-memlogin .cp-confirm-grid label { display: block; margin: 0 0 2px; color: #5a6b7b; font-weight: 500; font-size: 0.92em; }
+                .page-memlogin .cp-confirm-grid strong { color: #2c3e50; font-weight: 700; }
+                .page-memlogin .cp-confirm-days-real { color: #3c763d !important; }
+                .page-memlogin .cp-confirm-total { display: -webkit-box; display: -ms-flexbox; display: flex; -webkit-box-align: center; -ms-flex-align: center; align-items: center; -webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between; gap: 12px; margin: 4px 0 8px; padding: 14px 16px; background: #2f7eb8; border: 1px solid #2780b8; border-radius: 6px; color: #fff; }
+                .page-memlogin .cp-confirm-total-label { margin: 0; font-size: 0.98em; font-weight: 600; line-height: 1.3; }
+                .page-memlogin .cp-confirm-total-sub { display: block; font-size: 0.82em; font-weight: 500; opacity: .9; margin-top: 2px; }
+                .page-memlogin .cp-confirm-total-value { margin: 0; font-size: 1.4em; font-weight: 700; white-space: nowrap; color: #ffe9a8; }
+                .page-memlogin .cp-confirm-modal .modal-footer { border-top: 1px solid #cfe6f5; background: #fff; padding: 12px 18px 16px; text-align: right; }
+                .page-memlogin .cp-confirm-modal .modal-footer .btn { min-width: 140px; min-height: 42px; margin: 4px 0 4px 8px; border-radius: 6px; font-weight: 600; }
+                .page-memlogin .cp-confirm-modal .btn-close-window { background: #f7fafc; border-color: #c5d6e4; color: #3d5568; }
+                .page-memlogin .cp-confirm-modal .btn-confirm-ok { background: #52a0e0; border-color: #52a0e0; color: #fff; }
+                .page-memlogin .cp-confirm-modal .btn-confirm-ok:hover { background: #2f7eb8; border-color: #2f7eb8; }
+                .page-memlogin .cp-confirm-modal .btn-confirm-ok[disabled] { opacity: .65; }
+                @media (max-width: 767px) {
+                    .page-memlogin .cp-confirm-modal .modal-dialog { margin: 10px; max-width: none; }
+                    .page-memlogin .cp-confirm-card-head { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; }
+                    .page-memlogin .cp-confirm-total { -webkit-box-orient: vertical; -webkit-box-direction: normal; -ms-flex-direction: column; flex-direction: column; -webkit-box-align: start; -ms-flex-align: start; align-items: flex-start; }
+                    .page-memlogin .cp-confirm-modal .modal-footer { text-align: center; }
+                    .page-memlogin .cp-confirm-modal .modal-footer .btn { display: block; width: 100%; margin: 6px 0; }
+                }
+            

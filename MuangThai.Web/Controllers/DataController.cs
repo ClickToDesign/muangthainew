@@ -1,6 +1,10 @@
-using MuangThai.Web.Models.DB;
+using MuangThai.Web.Data;
 using MuangThai.Web.Models.AppClass;
 using System;
+using Microsoft.AspNetCore.Authorization;
+using MuangThai.Web.Authentication.Policies;
+using MuangThai.Web.Services.FileStorage;
+using MuangThai.Web.Services.Interfaces;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
@@ -28,8 +32,12 @@ using log4net;
 namespace MuangThai.Web.Controllers
 {
 
+    [Route("api/[controller]/[action]")]
     public class DataController : LegacyController
     {
+        private readonly IFileStorage _storage;
+        public DataController(IFileStorage storage) { _storage = storage; }
+
 
         private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private List<MTI_SumInsuredCoverage> _sumInsuredList;
@@ -56,6 +64,7 @@ namespace MuangThai.Web.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = MtiPolicies.Admin)]
         public string GetLog(String logName)
         {
             if (!AppConfig.IsWebAdmin) { Response.StatusCode = 401; return string.Empty; }
@@ -72,6 +81,7 @@ namespace MuangThai.Web.Controllers
             return data.ToString();
         }
 
+        [Authorize(Policy = MtiPolicies.Admin)]
         public IActionResult DownloadLog(String logName) {
             if (!AppConfig.IsWebAdmin) return Unauthorized();
             var path = ResolveLogPath(logName);
@@ -88,6 +98,7 @@ namespace MuangThai.Web.Controllers
         /// Export โครงสร้างตารางทั้งหมดใน database เป็นไฟล์ SQL
         /// </summary>
         [HttpGet]
+        [Authorize(Policy = MtiPolicies.Admin)]
         public IActionResult DownloadDatabaseSchema(string format = "sql")
         {
             if (!AppConfig.IsWebAdmin) return Unauthorized();
@@ -750,7 +761,7 @@ namespace MuangThai.Web.Controllers
         public JsonResult GetAgent()
         {
             if (!AppConfig.IsMember && !AppConfig.IsWebAdmin) return Json(new object[0], JsonRequestBehavior.AllowGet); // ข้อมูลรายชื่อตัวแทน ไม่เปิดสาธารณะ
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.Agents where c.BrokerID == AppConfig.BrokerID orderby c.Name ascending select new { c.AgentID, AgentName = c.Prefix + " " + c.Name };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
@@ -766,7 +777,7 @@ namespace MuangThai.Web.Controllers
 
         //public JsonResult GetCarBrand()
         //{
-        //    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+        //    MtiDbContext db = MtiDb.Create();
         //    var data = from c in db.CarBrands orderby c.CarBrandName ascending select new { CarBrandID = c.CarBrandID.ToString(), c.CarBrandName };
         //    return Json(data, JsonRequestBehavior.AllowGet);
         //}
@@ -793,7 +804,7 @@ namespace MuangThai.Web.Controllers
         //[HttpGet]
         //public JsonResult GetCarModel(string id)
         //{
-        //    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+        //    MtiDbContext db = MtiDb.Create();
         //    int carBrandID = 0;
         //    try
         //    {
@@ -925,7 +936,7 @@ namespace MuangThai.Web.Controllers
 
         public JsonResult GetBenefit()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.Benefits orderby c.BenefitName ascending select new { c.ClientNo, c.BenefitName };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
@@ -1042,7 +1053,7 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetBank()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var bankData = from c in db.BrokerBanks where c.BrokerID == AppConfig.BrokerID orderby c.BankName ascending select new { c.AccountNo, c.AccountName, c.BankName, c.BankBranch, c.LogoPath };
             var payData = from c in db.Brokers where c.BrokerID == AppConfig.BrokerID select new { PayFax = c.PayFax ?? "-", PayEmail = c.PayEmail ?? "-", LineID = c.LineID ?? "-" };
             var result = new
@@ -1057,7 +1068,7 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetWhyMakeHeader()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.WB_WhyMakeHDs select new { c.TextNormal, c.TextLarge };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
@@ -1065,7 +1076,7 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetWhyMakeContent()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.WB_WhyMakeCTs orderby c.RowID ascending select new { c.RowID, c.TextHeader, c.TextContent, Picture = c.Picture ?? "" };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
@@ -1073,7 +1084,7 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetInsCompany()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.WB_InsureCompanies orderby c.RowID ascending select new { c.RowID, c.CompName, c.Url, LogoPath = c.LogoPath ?? "" };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
@@ -1081,38 +1092,21 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetSlideHome()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.WB_SlideHomes orderby c.RowID ascending select new { c.RowID, c.SlideHeadText_1, c.SlideHeadText_2, c.SlideDetailText_1, c.SlideDetailText_2, SlidePic = c.SlidePic ?? "" };
-            return Json(data, JsonRequestBehavior.AllowGet);
-        }
-
-        [HttpGet]
-        public JsonResult GetNews(int count)
-        {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-            var q = (from c in db.WB_News orderby c.NewsID descending select new { c.NewsID, c.NewsHeader, c.NewsDetail, c.NewsPic, c.CreateDate }).Take(count);
-            var data = q.AsEnumerable().Select(c => new
-            {
-                NewsID = c.NewsID,
-                NewsHeader = c.NewsHeader,
-                NewsDetail = c.NewsDetail,
-                NewsPic = c.NewsPic ?? "",
-                CreateDate = c.CreateDate.ToString("d MMMM yyyy")
-            });
-
             return Json(data, JsonRequestBehavior.AllowGet);
         }
 
         public JsonResult GetOrderStatus()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.OrderStatus where c.BrokerID == AppConfig.BrokerID select new { c.StatusCode, c.StatusName };
             return Json(data, JsonRequestBehavior.AllowGet);
         }
 
         public JsonResult GetInsure()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = (from c in db.Insures select new { c.InsureID, c.InsureCode, InsureName = c.Name }).ToList()
                 .Select(c => new
                 {
@@ -1128,7 +1122,7 @@ namespace MuangThai.Web.Controllers
         [HttpGet]
         public JsonResult GetPolicyTypeByGroup(string id = "")
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = (from c in db.PolicyTypes where c.PolGroupID == id select new { c.PolTypeID, c.PolTypeDocNo, c.PolTypeName }).ToList()
                 .Select(c => new
                 {
@@ -1244,7 +1238,7 @@ namespace MuangThai.Web.Controllers
 
         public JsonResult GetFuel()
         {
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
             var data = from c in db.Fuels
                        select new { FuelName = c.FuelTH };
             return Json(data.OrderBy(c => c.FuelName), JsonRequestBehavior.AllowGet);
@@ -1319,7 +1313,8 @@ namespace MuangThai.Web.Controllers
 
         
         [HttpPost]
-        public void FileUpload(string method = "", string code = "", string fileName = "", string group = "", string key = "")
+        [Authorize(Policy = MtiPolicies.Member)]
+        public IActionResult FileUpload(string method = "", string code = "", string fileName = "", string group = "", string key = "")
         {
             //string Method = Request.Param("method");
             string fileCode = string.IsNullOrEmpty(code) == false ? code : Utility.GetRandom(10);
@@ -1328,14 +1323,15 @@ namespace MuangThai.Web.Controllers
 
             if (method == "Insert")
             {
-                if (AppHttp.Cache[key] == null) { AppHttp.Cache[key] = new List<IFormFile>(); };
-                List<IFormFile> files = (List<IFormFile>)AppHttp.Cache[key];
+                // key ต้องมาจาก CheckCar/BuyInsure_NewUploadKey เท่านั้น (ไม่สร้างจากค่าที่ผู้ใช้ส่งมา)
+                if (AppHttp.Cache[key] is not List<TempUploadedFile> files) return BadRequest("uploadKey ไม่ถูกต้อง");
                 IFormFile postFileBase = Request.Form.Files["Filedata"];
-                //HttpPostedFile postedFile = HttpContext.Request.Form.Files["Filedata"];
+                if (postFileBase == null) return BadRequest("ไม่พบไฟล์");
 
                 if (files.FindAll(f => f.FileName.ToLower() == postFileBase.FileName.ToLower()).Count() == 0)
                 {
-                    files.Add(postFileBase);
+                    try { files.Add(_storage.SaveTempAsync(key, postFileBase).GetAwaiter().GetResult()); }   // พักเป็นไฟล์ชั่วคราว (ไม่เก็บ IFormFile ข้าม request)
+                    catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
                     // --
                     //string fileCode = Utility.GetRandom(10);
                     FileAttachItems fileItem = new FileAttachItems
@@ -1349,30 +1345,24 @@ namespace MuangThai.Web.Controllers
 
                     ((List<FileAttachItems>)AppHttp.Session["FileAttach"]).Add(fileItem);
                     // --
-                    HttpContext.Response.Write(postFileBase.FileName);
-                    HttpContext.Response.StatusCode = 200;
-                }
-                else
-                {
-
+                    return Content(postFileBase.FileName);
                 }
             }
             else if (method == "Delete")
             {
                 //string fileName = Request.Param("fileName").ToString();
-                List<IFormFile> files = (List<IFormFile>)AppHttp.Cache[key];
-
-                try
+                if (AppHttp.Cache[key] is List<TempUploadedFile> files)
                 {
+                    foreach (var f in files.Where(f => f.FileName.ToLower().EndsWith(fileName.ToLower())).ToList())
+                    { try { System.IO.File.Delete(f.TempPath); } catch { } }
                     files.RemoveAll(f => f.FileName.ToLower().EndsWith(fileName.ToLower()));
-                    AppHttp.Cache[key] = files;
                 }
-                catch { }
 
                 // --
                 List<FileAttachItems> fileList = ((List<FileAttachItems>)AppHttp.Session["FileAttach"]).Where(c => c.FileName != fileName).ToList();
                 AppHttp.Session["FileAttach"] = fileList;
             }
+            return Ok();
         }
 
         [HttpGet]

@@ -1,0 +1,326 @@
+<app-mem-page>
+  <div class="row">
+    <div class="col-sm-6"><h3 class="text-blue"><i class="fa fa-tasks"></i> รายการข้อมูลใบคำขอ</h3></div>
+    <div class="col-sm-6">
+      <form class="form-horizontal" (ngSubmit)="currentPage = 1; getGridData()">
+        <div class="input-group pull-right">
+          <input name="q" [(ngModel)]="textSearch" type="text" class="form-control">
+          <span class="input-group-btn"><button class="btn btn-info" type="submit"><i class="fa fa-search"></i>&nbsp;ค้นหา</button></span>
+        </div>
+      </form>
+      <div>** ค้นหาด้วยเลขที่ข้อเสนอ, เลขที่คำขอ หรือชื่อผู้เอาประกัน</div>
+    </div>
+  </div>
+  <div class="pol-box">
+    <div class="table-responsive">
+      <dx-data-grid [dataSource]="OrderList" keyExpr="PolOrderKey" [showBorders]="true" [columnAutoWidth]="true"
+                    [rowAlternationEnabled]="true" [focusedRowEnabled]="true" [paging]="{ pageSize: 15 }" [sorting]="{ mode: 'none' }">
+        <dxi-column dataField="CreateDate" caption="สร้างรายการ" />
+        <dxi-column caption="ประเภทงาน" cellTemplate="cellJob" />
+        <dxi-column dataField="QNumPremium" caption="เลขที่ข้อเสนอ" />
+        <dxi-column dataField="PropId" caption="เลขที่ใบคำขอ" />
+        <dxi-column dataField="OrderStatusText" caption="สถานะ" />
+        <dxi-column dataField="CustName" caption="ชื่อผู้เอาประกัน" />
+        <dxi-column dataField="PolTypeAlias" caption="ประเภทกรมธรรม์" />
+        <dxi-column dataField="InsuredBranchName" caption="สาขา" />
+        <dxi-column dataField="SaleCode" caption="รหัสพนักงาน" />
+        <dxi-column dataField="OrderPrice" caption="ราคา (บาท)" alignment="right" />
+        <dxi-column caption="จัดการข้อมูล" cellTemplate="cellManage" />
+        <dxi-column caption="ส่งอีเมล์" cellTemplate="cellSendMail" />
+        <div *dxTemplate="let cell of 'cellJob'">{{ cell.data.JobType === '2' ? 'Car to cash' : 'Non Car to cash' }}</div>
+        <div *dxTemplate="let cell of 'cellManage'">
+          <a [routerLink]="['/order-detail', 'view', cell.data.PolOrderKey]" class="btn btn-sm btn-success"><i class="glyphicon glyphicon-eye-open"></i> ดูข้อมูล</a>
+          @if (cell.data.IsEdit && cell.data.OrderStatus !== '2') {
+            <button type="button" (click)="btnEditOrder(cell.data.PolOrderKey)" class="btn btn-sm btn-warning"><i class="glyphicon glyphicon-pencil"></i> แก้ไข</button>
+          }
+          @if (cell.data.OrderStatus !== '2' && cell.data.IsDelete) {
+            <button type="button" (click)="btnDeleteOrder(cell.data.PolOrderKey)" class="btn btn-sm btn-danger"><i class="glyphicon glyphicon-remove"></i> ยกเลิก</button>
+          }
+          @if (cell.data.OrderStatus !== '2') {
+            <a [href]="'/report-viewer/application/' + enc(cell.data.PolOrderKey)" target="_blank" rel="noopener" class="btn btn-sm btn-info"><i class="glyphicon glyphicon-print"></i>&nbsp;{{ cell.data.JobType === '2' ? 'ใบเสนอเบี้ย' : 'ใบคำขอ' }}</a>
+          }
+          @if (cell.data.CampaignCode === 'KB2PG' && cell.data.FileResource.length > 0) {
+            <a [href]="'/api/files/' + cell.data.FileResource[0].FileID" target="_blank" class="btn btn-primary btn-sm"><i class="fa fa-image"></i>&nbsp;เอกสารแนบ</a>
+          }
+        </div>
+        <div *dxTemplate="let cell of 'cellSendMail'">
+          @if (cell.data.QNumPremium) {
+            <button type="button" (click)="btnSendMailClick(cell.data.JobType, cell.data.QNumPremium, cell.data.PolOrderKey)" class="btn btn-info btn-sm"><i class="fa fa-envelope-o"></i>&nbsp;ส่งอีเมล์</button>
+          }
+        </div>
+      </dx-data-grid>
+    </div>
+    <app-pager [page]="currentPage" [pageSize]="itemsPage" [total]="totalItems" (pageChange)="currentPage = $event; getGridData()" />
+    <p><span style="color:red"><u>หมายเหตุ</u>: กรณีเลือกซื้อพ่วง พ.ร.บ. หากบันทึกรายการแล้วจะไม่สามารถแก้ไขรายละเอียดข้อมูลลูกค้าหรือข้อมูลรถยนต์ภายในวันที่ทำการได้ ท่านต้องทำรายการยกเลิกที่ต้องการแก้ไขเท่านั้น</span></p>
+  </div>
+</app-mem-page>
+<div id="modalSendPolicy" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h4><i class="glyphicon glyphicon-refresh spinning"></i> กำลังทำรายการออกกรมธรรม์</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCancelOrder" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h4><i class="glyphicon glyphicon-refresh spinning"></i> กำลังทำการยกเลิก</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalView" class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" (click)="closeModal($event)" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" [hidden]="!(DetailList.length === 0)"><i class="glyphicon glyphicon-refresh spinning"></i> กำลังโหลด ..</h4>
+                    <h4 class="modal-title" [hidden]="!(DetailList.length > 0)">{{ DetailList[0]?.InsureName }}</h4>
+                </div>
+                <div class="modal-body" [hidden]="!(DetailList.length > 0)">
+                    <div class="row" *ngFor="let detail of DetailList">
+                        <div class="col-md-6">
+                            <h4>ชื่อผู้เอาประกัน : <span class="text-green">{{ detail.CustName }}</span></h4>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>โทรศัพท์ : <span class="text-green">{{ detail.Phone }}</span></h4>
+                        </div>
+                        <div class="col-md-12">
+                            <h4>ข้อมูลรถ : <span class="text-blue">{{ detail.CarBrandName }} {{ detail.CarModelName }} ปี {{ detail.CarYear }}</span></h4>
+                            <hr />
+                        </div>
+                        <div class="col-md-7">
+                            <table style="width:100%">
+                                <tr>
+                                    <td style="width:40%">ประเภทกรมธรรม์ : </td>
+                                    <td><h4 class="text-green">{{ detail.PolTypeName }}</h4></td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="width:40%">ทุนประกันภัย  :</td>
+                                    <td><h4 class="text-yellow">{{ detail.SumInsureMin }} <span [hidden]="!(detail.SumInsureMax !== '')">- {{ detail.SumInsureMax }}</span> บาท</h4></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-5">
+                            <table style="width:100%">
+                                <tr>
+                                    <td>ประเภทการซ่อม :</td>
+                                    <td><h4 class="text-green">{{ detail.RenovType }}</h4></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>เบี้ยประกันภัย</strong>  :</td>
+                                    <td><h2 class="text-red"><strong>{{ detail.PremStm }}</strong> บาท</h2></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-12">
+                            <hr />
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="text-blue">1. ความรับผิดชอบต่อบุคคล</h4>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>ความเสียหายต่อชีวิต</td>
+                                    <td>{{ detail.ThirdBodilyPers }} บาท/คน</td>
+                                </tr>
+                                <tr>
+                                    <td>ความเสียหายต่อชีวิต</td>
+                                    <td>{{ detail.ThirdBodilyAccid }} บาท/ครั้ง</td>
+                                </tr>
+                                <tr>
+                                    <td>ความเสียหายทรัพย์สิน</td>
+                                    <td>{{ detail.ThirdCtpl }} บาท/ครั้ง</td>
+                                </tr>
+                                <tr>
+                                    <td>ความเสียหายส่วนแรก</td>
+                                    <td>{{ detail.ThirdAmtDeduc }} บาท/ครั้ง</td>
+                                </tr>
+                            </table>
+                            <h4 class="text-blue">2. รถยนต์เสียหาย สูญหาย ไฟไหม้</h4>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>ความเสียหายต่อรถยนต์</td>
+                                    <td>{{ detail.OwnDamage }} <span [hidden]="!(isNumber(detail.OwnDamage))">บาท/ครั้ง</span></td>
+                                </tr>
+                                <tr>
+                                    <td>ความเสียหายส่วนแรก</td>
+                                    <td>{{ detail.OwnAmtDeduc }} <span [hidden]="!(isNumber(detail.OwnAmtDeduc))">บาท/ครั้ง</span></td>
+                                </tr>
+                                <tr>
+                                    <td>รถยนต์สูญหายไฟไหม้</td>
+                                    <td>{{ detail.FireTheft }} <span [hidden]="!(isNumber(detail.FireTheft))">บาท/ครั้ง</span></td>
+                                </tr>
+                                <tr>
+                                    <td>ภัยน้ำท่วม</td>
+                                    <td>{{ detail.Flood }} <span [hidden]="!(isNumber(detail.Flood))">บาท/ครั้ง</span></td>
+                                </tr>
+                                <tr>
+                                    <td>ภัยก่อการร้าย</td>
+                                    <td>{{ detail.Terrorism }} <span [hidden]="!(isNumber(detail.Terrorism))">บาท/ครั้ง</span></td>
+                                </tr>
+                                <tr>
+                                    <td>อุปกรณ์ตกแต่ง</td>
+                                    <td>{{ detail.Accessories }} <span [hidden]="!(isNumber(detail.Accessories))">บาท/ครั้ง</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="text-blue">3. อุบัติเหตุส่วนบุคคล</h4>
+                            <p>เสียชีวิต สูญเสียอวัยวะ หรือทุพพลภาพ</p>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>ก.] ผู้ขับขี่</td>
+                                    <td>{{ detail.BodilyDrivCount }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.BodilyDrivCover }} บาท/คน</td>
+                                </tr>
+                                <tr>
+                                    <td>ข.] ผู้โดยสาร</td>
+                                    <td>{{ detail.BodilyPassCount }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.BodilyPassCover }} บาท/คน</td>
+                                </tr>
+                            </table>
+                            <p>ทุพพลภาพชั่วคราว</p>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>ก.] ผู้ขับขี่</td>
+                                    <td>{{ detail.TempDrivPers }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.TempDrivCover }} บาท/คน</td>
+                                </tr>
+                                <tr>
+                                    <td>ข.] ผู้โดยสาร</td>
+                                    <td>{{ detail.TempPassPers }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.TempPassCover }} บาท/คน/สัปดาห์</td>
+                                </tr>
+                            </table>
+                            <h4 class="text-blue">4. ค่ารักษาพยาบาล</h4>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>ก.] ผู้ขับขี่</td>
+                                    <td>{{ detail.MedicalPers }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.MedicalBaht }} บาท/คน</td>
+                                </tr>
+                                <tr>
+                                    <td>ข.] ผู้โดยสาร</td>
+                                    <td>{{ detail.MedicalPassPers }} คน</td>
+                                    <td>ไม่เกิน</td>
+                                    <td>{{ detail.MedicalPassBaht }} บาท/คน</td>
+                                </tr>
+                            </table>
+                            <h4 class="text-blue">5. ประกันตัวผู้ขับขี่</h4>
+                            <table class="table table-striped">
+                                <tr>
+                                    <td>สูงสุดไม่เกิน</td>
+                                    <td>{{ detail.BailBondIns }} บาท/คน</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-warning" (click)="closeModal($event)"><i class="fa fa-close"></i> ปิดรายละเอียดนี้</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sendMailModal" tabindex="-1" role="dialog" aria-labelledby="sendMailModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="exampleModalLabel">แบบฟอร์มส่ง{{ MailJobType==='2'?'ใบเสนอเบี้ย':'ใบคำขอ' }}</h3>
+                    <button type="button" class="close" (click)="closeModal($event)" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="well well-sm form-horizontal">
+                        <div class="form-group form-sm">
+                            <label class="col-sm-2 control-label">ส่งจาก :</label>
+                            <div class="col-sm-10">
+                                <input type="text" disabled class="form-control" [(ngModel)]="Mail.From">
+                            </div>
+                        </div>
+                        <div class="form-group form-sm">
+                            <label class="col-sm-2 control-label">ถึง :</label>
+                            <div class="col-sm-10">
+                                <input type="text" disabled class="form-control" [(ngModel)]="Mail.To">
+                            </div>
+                        </div>
+                        <div class="form-group form-sm">
+                            <label class="col-sm-2 control-label">ชื่อเรื่อง:</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" [(ngModel)]="Mail.Subject">
+                            </div>
+                        </div>
+                        <div class="form-group form-sm">
+                            <label class="col-sm-2 control-label">ข้อความ:</label>
+                            <div class="col-sm-10">
+                                <textarea class="form-control" [(ngModel)]="Mail.Message"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-info" (click)="btnMailSubmit()" [disabled]="btnMailSubmitText!==(MailJobType==='2'?'ส่งใบเสนอเบี้ย':'ส่งใบเสนอราคา')"><i class="fa fa-send" [hidden]="!(btnMailSubmitText===(MailJobType==='2'?'ส่งใบเสนอเบี้ย':'ส่งใบเสนอราคา'))"></i><span class="glyphicon glyphicon-refresh spinning" [hidden]="!(btnMailSubmitText!==(MailJobType==='2'?'ส่งใบเสนอเบี้ย':'ส่งใบเสนอราคา'))"></span>&nbsp;{{ btnMailSubmitText }}</button>
+                    <button type="button" class="btn btn-secondary" (click)="closeModal($event)" [disabled]="btnMailSubmitText!==(MailJobType==='2'?'ส่งใบเสนอเบี้ย':'ส่งใบเสนอราคา')"><i class="fa fa-close"></i>&nbsp;ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalUpload" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-body">
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th scope="col" style="width:80px">ลำดับ</th>
+                                    <th scope="col">ชื่อไฟล์</th>
+                                    <th scope="col" style="width:180px">#</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of FileList">
+                                    <td class="text-center">{{ $index+1 }}.</td>
+                                    <td>{{ item.FileName }}</td>
+                                    <td>
+                                        
+                                        <a [href]="''+(item.FilePath)+''" class="btn btn-sm btn-primary"><i class="fa fa-download"></i>&nbsp;ดาวน์โหลด</a>
+                                        <button class="btn btn-sm btn-warning" (click)="btnFileDeleteClick(item.FileKey)"><i class="fa fa-trash"></i>&nbsp;ลบ</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <hr />
+                    <div id="queue"></div>
+                    <span class="small">** เฉพาะไฟล์นามสกุล .xls, .xlsx, .doc, .docx, .pdf, .gif, .jpg, .png, .zip, .rar เท่านั้น<br />** ขนาดไม่เกิน 10 MB.<br />** สามารถกดเลือกไฟล์เพื่อเพิ่มไฟล์เอกสารหรือรูปถ่ายได้มากกว่า 1 ไฟล์</span>
+                </div>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-xs-6">
+                            <input id="FulFileAttach" name="FulFileAttach" type="file" />
+                        </div>
+                        <div class="col-xs-6">
+                            <button type="button" class="btn btn-danger" (click)="closeModal($event)"><i class="fa fa-close"></i> ปิด</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
