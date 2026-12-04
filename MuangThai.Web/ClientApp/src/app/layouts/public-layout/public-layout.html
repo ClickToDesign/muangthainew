@@ -1,0 +1,92 @@
+@if (!single()) {
+<header>
+  <div class="container-fluid top_header">
+    <div class="container">
+      <p class="float_left">
+        <span class="text-white">
+          @if (me().IsMember) { ผู้ใช้งาน : {{ me().FullName }} } @else { {{ company()?.CompName }} }
+        </span>
+      </p>
+      <div class="float_right">
+        @if (me().IsMember) {
+          <p>
+            <a routerLink="/quotation"><i class="fa fa-tasks"></i> ข้อมูลเสนอราคา</a> |
+            <a routerLink="/order"><i class="fa fa-tasks"></i> ข้อมูลใบคำขอ</a> |
+            <a routerLink="/profile"><i class="fa fa-key"></i> ข้อมูลผู้ใช้งาน</a> |
+            <a href="#" (click)="$event.preventDefault(); logout()"><i class="fa fa-power-off"></i> ออกจากระบบ</a>
+          </p>
+        } @else {
+          <p><a routerLink="/login"><i class="fa fa-unlock-alt"></i> เข้าสู่ระบบ</a></p>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="bottom_header top-bar-gradient">
+    <div class="container clear_fix">
+      <div class="float_left logo"><a routerLink="/"><img src="/assets/mti/images/web-logo-header_2.png" alt="เมืองไทยประกันภัย" /></a></div>
+      @if (company(); as c) {
+        <div class="float_right address hidden-xs">
+          <div class="top-info"><div class="icon-box"><span class="icon icon-Pointer"></span></div>
+            <div class="content-box"><p>{{ c.Address_1 }} <br>{{ c.Address_2 }}</p></div></div>
+          <div class="top-info"><div class="icon-box"><span class="separator icon icon-Phone2"></span></div>
+            <div class="content-box"><p>{{ c.Telephone }} <br><span>{{ c.Email }}</span></p><div><small class="pull-right">{{ me().Version }}</small></div></div></div>
+          <div class="top-info"><div class="icon-box"><span class="separator icon icon-Timer"></span></div>
+            <div class="content-box"><p>{{ c.OfficeTime_1 }}<br><span>{{ c.OfficeTime_2 }}</span></p></div></div>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+}
+
+<section class="mainmenu-area stricky" [class.stricky-fixed]="single() || fixed()">
+  <div class="container">
+    <nav class="clearfix">
+      <!-- ปุ่มเมนูแบบพับ (จอแคบ) เหมือนเว็บเดิม -->
+      <div class="navbar-header clearfix">
+        <button type="button" class="navbar-toggle collapsed" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">
+          <span class="sr-only">Toggle navigation</span>
+          <span class="fa fa-th fa-2x"></span>
+        </button>
+      </div>
+      <div class="nav_main_list custom-scroll-bar pull-left" id="bs-example-navbar-collapse-1" [style.display]="menuOpen() ? 'block' : null" (click)="menuOpen.set(false)">
+        <ul class="nav navbar-nav" id="hover_slip">
+          <li><a routerLink="/">หน้าแรก</a></li>
+          @if (me().IsMember) {
+            <li><a routerLink="/quotation">ข้อมูลเสนอราคา</a></li>
+            <li><a routerLink="/order">ข้อมูลใบคำขอ</a></li>
+            <li><a routerLink="/report-order">รายงานการขาย</a></li>
+          }
+          @if (me().IsAdmin) { <li><a href="#" (click)="$event.preventDefault(); logoutAdmin()">ออกจากระบบ</a></li> }
+        </ul>
+      </div>
+      <div class="find-advisor pull-right"><a routerLink="/check-prem" class="advisor">เช็คเบี้ยประกันที่นี่ !!</a></div>
+    </nav>
+  </div>
+</section>
+
+<div class="page-main">
+  @if (notice(); as n) {
+    <div class="container" style="padding-top:10px"><div class="alert" [class.alert-success]="n.kind === 'success'" [class.alert-warning]="n.kind === 'warning'" [class.alert-danger]="n.kind === 'error'" role="alert">{{ n.text }}</div></div>
+  }
+  <router-outlet />
+</div>
+
+<div class="page-footer">
+  <footer>
+    <div class="top_footer container-fluid">
+      <div class="container">
+        @if (company(); as c) {
+          <div class="row"><div class="col-lg-4 col-md-3 col-sm-12 part1"><a href="/" style="display:none"></a><p style="display:none"><strong class="text-white">{{ c.CompName }}</strong><br />{{ c.Address_1 }} {{ c.Address_2 }}</p></div><div class="col-lg-5 col-md-6 col-sm-12 part1">
+            <a href="/" style="display:none"></a>
+            <p><strong class="text-white">{{ c.CompName }}</strong><br />{{ c.Address_1 }} {{ c.Address_2 }}</p>
+            <p><i class="fa fa-phone"></i>&nbsp;&nbsp; {{ c.Telephone }}</p><p>{{ c.Email }}</p>
+          </div></div>
+        }
+      </div>
+    </div>
+    <div class="bottom_footer container-fluid"><div class="container"><p class="float_left"> </p><p class="float_right">Copyright &copy; 2018. All rights reserved.</p></div></div>
+  </footer>
+</div>
+
+<app-cookie-banner />

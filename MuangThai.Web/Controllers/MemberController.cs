@@ -2,11 +2,13 @@ using ClosedXML.Excel;
 using log4net;
 using MuangThai.Web.Models;
 using MuangThai.Web.Models.AppClass;
-using MuangThai.Web.Models.DB;
-using MuangThai.Web.Reports.Files;
+using MuangThai.Web.Data;
 using RestSharp;
 using RestSharp.Authenticators;
 using System;
+using Microsoft.AspNetCore.Authorization;
+using MuangThai.Web.Authentication.Policies;
+using MuangThai.Web.Services.Interfaces;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
@@ -21,32 +23,14 @@ using System.Web.Script.Serialization;
 
 namespace MuangThai.Web.Controllers
 {
+    [Route("api/[controller]/[action]")]
+    [Authorize(Policy = MtiPolicies.Member)]
     public class MemberController : LegacyController
     {
+        private readonly IFileStorage _storage; private readonly IAuthorizationService _authz;
+        public MemberController(IFileStorage storage, IAuthorizationService authz) { _storage = storage; _authz = authz; }
+
         private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
-        /// <summary>ข้อมูลผู้ใช้ปัจจุบันสำหรับส่วนหัวของ SPA (แทนการ render ใน _PageHeader.cshtml เดิม)</summary>
-        [HttpGet]
-        public JsonResult Session_Info()
-        {
-            return Json(new { IsMember = AppConfig.IsMember, IsWebAdmin = AppConfig.IsWebAdmin, FullName = AppConfig.FullName ?? "", Version = AppConfig.AppVersion }, JsonRequestBehavior.AllowGet);
-        }
-
-        public ActionResult Index()
-        {
-            return View();
-        }
-
-        public ActionResult Logout()
-        {
-            Session.Clear();
-            return RedirectToAction("Index", "Home");
-        }
-
-        public ActionResult Login()
-        {
-            return View();
-        }
 
         private string GetSoap(string empid)
         {
@@ -83,7 +67,7 @@ namespace MuangThai.Web.Controllers
 
 
         //        // --
-        //        // LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+        //        // MtiDbContext db = MtiDb.Create();
 
         //        //var data = from c in db.AuthenUsers
         //        //           join a in (
@@ -112,7 +96,7 @@ namespace MuangThai.Web.Controllers
 
         //        if (dataTable.Rows.Count > 0)
         //        {
-        //            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+        //            MtiDbContext db = MtiDb.Create();
         //            DataRow row = dataTable.Rows[0];
         //            // --
         //            var userData = from c in db.AuthenUsers where c.UserName == email select c;
@@ -179,234 +163,13 @@ namespace MuangThai.Web.Controllers
         //    return Json(result, JsonRequestBehavior.AllowGet);
         //}
 
-        [HttpPost]
-        public JsonResult Login_Submit(string email, string password)
-        {
-            bool action = true;
-            string message = "";
-
-            try
-            {
-                // --
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-
-                // เดิมเป็น left join หลายชั้นใน LINQ to SQL; EF Core materialize แถวที่ไม่มี Agent ไม่ได้ จึงแยกเป็นคิวรีย่อยแบบ null-safe
-                var data = db.AuthenUsers.Where(c => c.UserName == email && c.Password == password).ToList().Select(c =>
-                {
-                    var lj = db.Agents.Where(g1 => g1.AgentID == c.AgentID)
-                        .Select(g1 => new { g1.AgentID, g1.EmployeeCode, g1.EmployeeName, g1.AgentGroupID, g1.PermitExpireDate, g1.Email, g1.BankStructure })
-                        .FirstOrDefault();
-                    var grp = lj == null ? null : db.AgentGroups.Where(g2 => g2.AgentGroupID == lj.AgentGroupID)
-                        .Select(g2 => new { g2.AgentRefCode, g2.RCCodeBranch }).FirstOrDefault();
-                    return new
-                    {
-                        c.UserID,
-                        Email = lj?.Email ?? "",
-                        FullName = lj?.EmployeeName ?? "",
-                        c.AgentID,
-                        RCCodeBranch = grp?.RCCodeBranch ?? "",
-                        AgentRefCode = grp?.AgentRefCode ?? "",
-                        EmployeeCode = lj?.EmployeeCode ?? "",
-                        EmployeeName = lj?.EmployeeName ?? "",
-                        AgentGroupID = lj != null ? lj.AgentGroupID : 0,
-                        c.UserType,
-                        c.UserStatus,
-                        PermitExpireDate = lj?.PermitExpireDate,
-                        BankStructure = lj != null ? (lj.BankStructure ?? "") : ""
-                    };
-                }).ToList();
-
-                if (data.Count() > 0)
-                {
-                    foreach (var item in data)
-                    {
-                        if ((item.PermitExpireDate == null || item.PermitExpireDate < DateTime.Today) && item.UserType != 'A')
-                        {
-                            action = false;
-                            message = "วันที่ใบอนุญาตของคุณหมดอายุแล้ว";
-                        }
-                        else
-                        {
-                            AppConfig.SetMemID(item.UserID);
-                            AppConfig.SetMemEmail(item.Email);
-                            AppConfig.SetMemName(item.FullName);
-                            AppConfig.SetFullName(item.FullName);
-                            AppConfig.SetAgentID(item.AgentID);
-                            AppConfig.SetAgentRefCode(item.AgentRefCode);
-                            AppConfig.SetEmployeeCode(item.EmployeeCode);
-                            AppConfig.SetEmployeeName(item.EmployeeName);
-                            AppConfig.SetUserType(item.UserType);
-                            AppConfig.SetUserStatus(item.UserStatus);
-
-                            // SaleGroupCode จาก BankStructure ตำแหน่ง 8-10 (1-based)
-                            string saleGroupCode = "";
-                            if (!string.IsNullOrEmpty(item.BankStructure) && item.BankStructure.Length >= 10)
-                                saleGroupCode = item.BankStructure.Substring(7, 3);
-                            AppConfig.SetSaleGroupCode(saleGroupCode);
-
-                            if (item.AgentGroupID > 0)
-                            {
-                                var agentGroups = (from c in db.AgentGroups where c.AgentGroupID == item.AgentGroupID select new { c.RCCodeBranch, c.AgentGroupName }).FirstOrDefault();
-                                AppConfig.SetRCCodeBranch(agentGroups.RCCodeBranch ?? "");
-                                AppConfig.SetAgentGroupName(agentGroups.AgentGroupName ?? "");
-                            }
-                            else
-                            {
-                                AppConfig.SetRCCodeBranch("");
-                                AppConfig.SetAgentGroupName("");
-                            }
-                        }
-
-                    }
-                }
-                else
-                {
-                    action = false;
-                    message = "รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
-                }
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex.Message);
-                action = false;
-                message = ex.Message;
-            }
-
-            // --
-            var result = new
-            {
-                Action = action,
-                Message = message
-            };
-            return Json(result, JsonRequestBehavior.AllowGet);
-        }
-
-        public ActionResult Register()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        public JsonResult Register_Submit(string fullname, string email, string password)
-        {
-            bool action = true;
-            string message = "";
-
-            try
-            {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-                if (db.AuthenUsers.Where(c => c.UserName.ToLower() == email.ToLower()).Count() == 0)
-                {
-                    DateTime dateTimeToday = DateTime.Now;
-                    db.AuthenUsers.InsertOnSubmit(new AuthenUser
-                    {
-                        UserName = email.ToLower(),
-                        Password = password,
-                        FullName = fullname,
-                        UserType = 'M',
-                        Gender = 'M',
-                        Mobile = "",
-                        Email = email.ToLower(),
-                        AgentID = 0,
-                        BrokerID = 5,
-                        Active = true,
-                        CreateBy = null,
-                        CreateDate = dateTimeToday,
-                        UpdateBy = null,
-                        UpdateDate = null
-                    });
-                    db.SubmitChanges();
-                }
-                else
-                {
-                    action = false;
-                    message = "err1";
-                }
-            }
-            catch (Exception ex)
-            {
-                action = false;
-                message = ex.Message;
-            }
-
-            // --
-            var result = new
-            {
-                Action = action,
-                Message = message
-            };
-            return Json(result, JsonRequestBehavior.AllowGet);
-        }
-
-        public ActionResult Forget()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        public JsonResult Forget_Submit(string email)
-        {
-            bool action = true;
-            string message = "";
-
-            try
-            {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-                var data = (from c in db.AuthenUsers where c.Email.ToLower() == email.ToLower() select new { c.UserName, c.Password }).Take(1);
-                if (data.Count() > 0)
-                {
-                    MailMessage mail = new MailMessage();
-                    SmtpClient SmtpServer = new SmtpClient(AppConfig.MailSmtpServer);
-                    mail.From = new MailAddress(AppConfig.MailAddress, AppConfig.MailDisplayName);
-                    mail.To.Add(email.ToLower());
-                    mail.Subject = "ข้อมูลในการเข้าใช้งานระบบ บริษัท เมืองไทยประกันภัย จำกัด (มหาชน)";
-                    mail.Body = string.Format("ข้อมูลในการเข้าใช้งานเว็บไซต์ ของท่านคือ\r\n------------------\r\nรหัสผู้ใช้ : {0}\r\nรหัสผ่าน : {1}\r\n------------------", data.Single().UserName, data.Single().Password);
-                    SmtpServer.Port = AppConfig.MailSmtpPort;
-                    SmtpServer.UseDefaultCredentials = true;
-                    SmtpServer.Credentials = new NetworkCredential(AppConfig.MailAddress, AppConfig.MailPassworld);
-                    SmtpServer.EnableSsl = false;
-                    SmtpServer.Send(mail);
-                }
-                else
-                {
-                    action = false;
-                    message = "err1";
-                }
-            }
-            catch (Exception ex)
-            {
-                action = false;
-                message = ex.Message;
-            }
-
-            // --
-            var result = new
-            {
-                Action = action,
-                Message = message
-            };
-            return Json(result, JsonRequestBehavior.AllowGet);
-        }
-
-        public ActionResult EditProfile()
-        {
-            if (AppConfig.IsMember)
-            {
-                return View();
-            }
-            else
-            {
-                return RedirectToAction("Error", "Home");
-            }
-        }
-
         public JsonResult EditProfile_GetData()
         {
             if (AppConfig.IsMember)
             {
                 try
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var data = (from c in db.AuthenUsers where c.UserID == AppConfig.MemID select new { c.FullName, c.UserName, c.Email }).Single();
                     return Json(new { InSession = AppConfig.IsMember, Data = data }, JsonRequestBehavior.AllowGet);
                 }
@@ -429,7 +192,7 @@ namespace MuangThai.Web.Controllers
 
             try
             {
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 var data = (from c in db.AuthenUsers where c.UserID == AppConfig.MemID select c).Single();
                 if (data.Password == oldPassw)
                 {
@@ -448,7 +211,7 @@ namespace MuangThai.Web.Controllers
                     data.FullName = fullName;
                     data.Email = email.ToLower();
                     data.Password = !string.IsNullOrEmpty(newPassw) ? newPassw : data.Password;
-                    db.SubmitChanges();
+                    db.SaveChanges();
                     // --
                     AppConfig.SetFullName(fullName);
                     AppConfig.SetMemName(fullName);
@@ -477,18 +240,6 @@ namespace MuangThai.Web.Controllers
             return Json(result, JsonRequestBehavior.AllowGet);
         }
 
-        public ActionResult Order()
-        {
-            if (AppConfig.IsMember)
-            {
-                return View();
-            }
-            else
-            {
-                return RedirectToAction("Error", "Home");
-            }
-        }
-
         [HttpPost]
         public JsonResult Order_GetData(string textSearch, int pageSize, int pageNumber)
         {
@@ -496,7 +247,7 @@ namespace MuangThai.Web.Controllers
             {
                 if (AppConfig.IsMember)
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var data = from c in db.PolicyOrderMTIs
                                join m in db.PolOrderMotorMTIs on c.PolOrderID equals m.PolOrderID
                                orderby c.PolOrderID descending
@@ -596,14 +347,14 @@ namespace MuangThai.Web.Controllers
                 {
                     // --
                     int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(key));
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     log.Info("Delete data in PolicyOrderMTI { PolOrderID: " + polOrderID.ToString() + "}");
                     var data = (from c in db.PolicyOrderMTIs where c.PolOrderID == polOrderID select c).Single();
-                    db.PolicyOrderMTIs.DeleteOnSubmit(data);
+                    db.PolicyOrderMTIs.Remove(data);
                     log.Info("Delete data in PolOrderMotorMTI { PolOrderID: " + polOrderID.ToString() + "}");
                     var motor = (from c in db.PolOrderMotorMTIs where c.PolOrderID == polOrderID select c).Single();
-                    db.PolOrderMotorMTIs.DeleteOnSubmit(motor);
-                    db.SubmitChanges();
+                    db.PolOrderMotorMTIs.Remove(motor);
+                    db.SaveChanges();
                 }
                 else
                 { }
@@ -630,7 +381,7 @@ namespace MuangThai.Web.Controllers
                 {
                     // --
                     int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(key));
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var order = (from c in db.PolicyOrderMTIs join m in db.PolOrderMotorMTIs on c.PolOrderID equals m.PolOrderID where c.PolOrderID == polOrderID select new { m.BuyCompulsory, m.MTPropId, m.CPPropId }).FirstOrDefault();
                     if (!string.IsNullOrEmpty(order.MTPropId))
                     {
@@ -640,7 +391,7 @@ namespace MuangThai.Web.Controllers
                         var request = new RestRequest(string.Format("{0}?PropId={1}", AppConfig.MTIApiCancelByPropId, order.MTPropId), Method.Patch);
                         request.AddHeader("apikey", AppConfig.MTIApiBaseKey);
                         RestResponse response = client.Execute(request);
-                        log.Info("Response - " + response.Content);
+                        log.Info("Response - " + LogRedactor.Redact(response.Content));
                         dynamic mtiCancelByMTPropID = json_serializer.DeserializeObject(response.Content);
 
                         if (mtiCancelByMTPropID.ContainsKey("Code"))
@@ -654,18 +405,18 @@ namespace MuangThai.Web.Controllers
                                     request = new RestRequest(string.Format("{0}?PropId={1}", AppConfig.MTIApiCancelByPropId, order.CPPropId), Method.Patch);
                                     request.AddHeader("apikey", AppConfig.MTIApiBaseKey);
                                     response = client.Execute(request);
-                                    log.Info("Response - " + response.Content);
+                                    log.Info("Response - " + LogRedactor.Redact(response.Content));
                                     //dynamic mtiCancelByCPPropID = json_serializer.DeserializeObject(response.Content);
                                 }
                                 // --
-                                log.Info("Update data in PolicyOrderMTI - " + json_serializer.Serialize(new { OrderStatus = 2, CancelRemark = remark }));
+                                log.Info("Update data in PolicyOrderMTI - " + LogRedactor.Redact(json_serializer.Serialize(new { OrderStatus = 2, CancelRemark = remark })));
                                 var data = from c in db.PolicyOrderMTIs where c.PolOrderID == polOrderID select c;
                                 foreach (var item in data)
                                 {
                                     item.OrderStatus = 2;
                                     item.CancelRemark = remark;
                                 }
-                                db.SubmitChanges();
+                                db.SaveChanges();
                                 message = mtiCancelByMTPropID["Result"];
                             }
                             else
@@ -715,7 +466,7 @@ namespace MuangThai.Web.Controllers
                     // --
                     int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(key));
                     JavaScriptSerializer json_serializer = new JavaScriptSerializer();
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var data = (from p in db.PolicyOrderMTIs join m in db.PolOrderMotorMTIs on p.PolOrderID equals m.PolOrderID where p.PolOrderID == polOrderID select new { p, m }).ToList();
                     foreach (var item in data)
                     {
@@ -765,10 +516,10 @@ namespace MuangThai.Web.Controllers
                             Note = item.p.JobType == '2' ? "K-CAR" : "Non K-CAR"
                         });
 
-                        log.Info("Call MTIService.GetPolicyTableByJSONFormat - " + json_serializer.Serialize(new { PropId = item.m.MTPropId, JsonData = jsonData }));
+                        log.Info("Call MTIService.GetPolicyTableByJSONFormat - " + LogRedactor.Redact(json_serializer.Serialize(new { PropId = item.m.MTPropId, JsonData = jsonData })));
                         MuangThai.Web.MTIService.Service mtiService = new MuangThai.Web.MTIService.Service();
                         MTIService.MotorResponse motorResponse = mtiService.GetPolicyTableByJSONFormat(AppConfig.MTIUsername, AppConfig.MTIPassword, item.m.MTPropId, false, jsonData);
-                        log.Info("Response - " + json_serializer.Serialize(motorResponse));
+                        log.Info("Response - " + LogRedactor.Redact(json_serializer.Serialize(motorResponse)));
 
                         if (!string.IsNullOrEmpty(item.m.CPPropId))
                         {
@@ -781,10 +532,10 @@ namespace MuangThai.Web.Controllers
                             url = motorResponse.Url;
                             message = motorResponse.Description;
 
-                            log.Info("Update data in PolicyOrderMTI - " + json_serializer.Serialize(new { PolicyNo = motorResponse.PolicyNo }));
+                            log.Info("Update data in PolicyOrderMTI - " + LogRedactor.Redact(json_serializer.Serialize(new { PolicyNo = motorResponse.PolicyNo })));
                             var policy = (from p in db.PolicyOrderMTIs where p.PolOrderID == polOrderID select p).Single();
                             policy.PolicyNo = motorResponse.PolicyNo;
-                            db.SubmitChanges();
+                            db.SaveChanges();
                         }
                         else
                         {
@@ -814,71 +565,25 @@ namespace MuangThai.Web.Controllers
             }, JsonRequestBehavior.AllowGet);
         }
 
+        /// <summary>แนบไฟล์เข้าใบคำขอ (key = PolOrderID เข้ารหัส) — ตรวจว่าเป็นเจ้าของ และเก็บในที่เก็บส่วนตัวนอก wwwroot</summary>
         [HttpPost]
-        public void Order_UploadFile()
+        public async Task<IActionResult> Order_UploadFile([FromForm] string key, [FromForm(Name = "Filedata")] IFormFile file)
         {
-
-            int id = Convert.ToInt32(AppConfig.SetDecrypt(Request.Param("key").ToString()));
-            string propId = Request.Param("propId").ToString();
-            IFormFile postedFile = Request.Form.Files["Filedata"];
-            DateTime dateNow = DateTime.Now;
-            //int propId = Convert.ToInt32(Request.Param("PropId").ToString());
-
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
-            //string propId = db.PolicyOrderMTIs.Where(c => c.PolOrderID == id).Single().PropId;
-            string virtualDirectoryPath = $"/mqadocuments/PolicyOrder/{propId}/{dateNow.ToString("yyyy", new CultureInfo("en-US"))}/{dateNow.ToString("MM")}/{dateNow.ToString("dd")}";
-
-            string serverPath = AppHttp.MapPath(virtualDirectoryPath);
-            if (!Directory.Exists(virtualDirectoryPath))
+            int id = Convert.ToInt32(AppConfig.SetDecrypt(key));
+            using (MtiDbContext db = MtiDb.Create())
             {
-                Directory.CreateDirectory(serverPath);
+                var order = db.PolicyOrderMTIs.Where(c => c.PolOrderID == id).Select(c => new { c.AgentID, c.PropId }).FirstOrDefault();
+                if (order == null) return NotFound();
+                if (!(await _authz.AuthorizeAsync(User, order.AgentID, MtiPolicies.OrderOwner)).Succeeded) return Forbid();
+                DateTime now = DateTime.Now;
+                string rel;
+                try { rel = await _storage.SavePrivateAsync(file, $"PolicyOrder/{order.PropId}/{now.ToString("yyyy", new CultureInfo("en-US"))}/{now:MM}/{now:dd}"); }
+                catch (InvalidOperationException ex) { return BadRequest(ex.Message); }
+                db.FileResources.Add(new FileResource { FilePath = "mqadocuments/" + rel, Description = file.FileName, RefID = id, RefTable = "PolicyOrderMTI", RefName = "" });
+                db.SaveChanges();
+                log.Info("Insert data in FileResource { FilePath: mqadocuments/" + rel + "}");
             }
-
-            string fileName = $"{Guid.NewGuid().ToString()}.{postedFile.FileName.Split('.')[1]}";
-            string destinationPath = Path.Combine(serverPath, fileName);
-            postedFile.SaveAs(destinationPath);
-            // string[] dataFile = { file.FileName, path };
-            db.FileResources.InsertOnSubmit(new FileResource
-            {
-                FilePath = $"{virtualDirectoryPath}/{fileName}",
-                Description = postedFile.FileName,
-                RefID = id,
-                RefTable = "PolicyOrderMTI",
-                RefName = ""
-            });
-            db.SubmitChanges();
-            log.Info("Insert data in FileResource { FilePath: " + $"{virtualDirectoryPath}/{fileName}" + "}");
-            HttpContext.Response.StatusCode = 200;
-
-            //try
-            //{
-            //int id = Convert.ToInt32(AppConfig.SetDecrypt(Request.Param("key").ToString()));
-            //IFormFile postedFile = Request.Form.Files["Filedata"];
-            //// --
-            //string dirName = DateTime.Now.ToString("yyyyMMddHHmmss") + AppConfig.UserID.ToString();
-            //string filePath = "FileResource/OrderFiles/" + dirName + "/" + postedFile.FileName;
-            //Directory.CreateDirectory(AppHttp.MapPath("~/FileResource/OrderFiles/" + dirName));
-            //postedFile.SaveAs(AppHttp.MapPath("~/" + filePath));
-            //// --
-            //using (LinqDataClassesDataContext db = new LinqDataClassesDataContext())
-            //{
-            //    db.FileResources.InsertOnSubmit(new FileResource
-            //    {
-            //        FilePath = filePath,
-            //        Description = postedFile.FileName,
-            //        RefID = id,
-            //        RefTable = "PolicyOrderMTI",
-            //        RefName = ""
-            //    });
-            //    db.SubmitChanges();
-            //    log.Info("Insert data in FileResource { FilePath: " + filePath + "}");
-            //}
-            // --
-            HttpContext.Response.StatusCode = 200;
-            //}
-            //catch {
-            //    context.Response.StatusCode = 500;
-            //}
+            return Ok();
         }
 
         [HttpPost]
@@ -888,7 +593,7 @@ namespace MuangThai.Web.Controllers
             List<MTI_PolOrderFile> fileList = new List<MTI_PolOrderFile>();
             if (AppConfig.IsMember)
             {
-                using (LinqDataClassesDataContext db = new LinqDataClassesDataContext())
+                using (MtiDbContext db = MtiDb.Create())
                 {
                     var qOrder = (from c in db.PolicyOrderMTIs where c.PolOrderID == id select c).ToList();
                     foreach (var item in qOrder)
@@ -897,7 +602,7 @@ namespace MuangThai.Web.Controllers
                         {
                             string[] data = item.FilePath.Split('/');
                             fileList.Add(new MTI_PolOrderFile { FilePath = item.FilePath, FileName = data[data.Length - 1] });
-                            db.FileResources.InsertOnSubmit(new FileResource
+                            db.FileResources.Add(new FileResource
                             {
                                 FilePath = item.FilePath,
                                 Description = data[data.Length - 1],
@@ -906,14 +611,14 @@ namespace MuangThai.Web.Controllers
                                 RefName = ""
                             });
                             item.FilePath = "";
-                            db.SubmitChanges();
+                            db.SaveChanges();
                         }
                     }
                     // --
                     var qResource = (from c in db.FileResources where c.RefID == id && c.RefTable == "PolicyOrderMTI" select new { c.FileID, c.FilePath, c.Description }).ToList();
                     foreach (var item in qResource)
                     {
-                        fileList.Add(new MTI_PolOrderFile { FileKey = AppConfig.SetEncrypt(item.FileID.ToString()), FilePath = item.FilePath, FileName = item.Description });
+                        fileList.Add(new MTI_PolOrderFile { FileKey = AppConfig.SetEncrypt(item.FileID.ToString()), Url = "/api/files/" + item.FileID, FilePath = item.FilePath, FileName = item.Description });
                     }
                 }
             }
@@ -931,21 +636,19 @@ namespace MuangThai.Web.Controllers
                 int id = Convert.ToInt32(AppConfig.SetDecrypt(key));
                 if (AppConfig.IsMember)
                 {
-                    using (LinqDataClassesDataContext db = new LinqDataClassesDataContext())
+                    using (MtiDbContext db = MtiDb.Create())
                     {
                         var fileResource = (from c in db.FileResources where c.FileID == id && c.RefTable == "PolicyOrderMTI" select c).ToList();
                         foreach (var item in fileResource)
                         {
-                            string pathDel = AppHttp.MapPath("~/" + item.FilePath);
-                            if (System.IO.File.Exists(pathDel))
-                            {
+                            var owner = db.PolicyOrderMTIs.Where(o => o.PolOrderID == item.RefID).Select(o => (int?)o.AgentID).FirstOrDefault();
+                            if (owner == null || !_authz.AuthorizeAsync(User, owner.Value, MtiPolicies.OrderOwner).GetAwaiter().GetResult().Succeeded)
+                                throw new UnauthorizedAccessException("ไม่มีสิทธิ์ลบไฟล์นี้");
+                            if (_storage.DeletePrivate(item.FilePath ?? ""))
                                 log.Info("Delete data in FileResource { FilePath: " + item.FilePath + "}");
-                                System.IO.File.Delete(pathDel);
-                                System.IO.Directory.Delete(Path.GetDirectoryName(pathDel));
-                            }
                         }
-                        db.FileResources.DeleteAllOnSubmit(fileResource);
-                        db.SubmitChanges();
+                        db.FileResources.RemoveRange(fileResource);
+                        db.SaveChanges();
                     }
                 }
             }
@@ -975,16 +678,16 @@ namespace MuangThai.Web.Controllers
                     if (jobType == "2")
                     {
                         filePath = string.Format("{0}{1}.pdf", Path.GetTempPath(), docNo);
-                        System.IO.File.WriteAllBytes(filePath, MuangThai.Web.Reports.ReportEngine.ApplicationKCar(id));
+                        System.IO.File.WriteAllBytes(filePath, MuangThai.Web.Reports.Factories.ReportFactory.ApplicationKCar(id));
                     }
                     else
                     {
-                        LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                        MtiDbContext db = MtiDb.Create();
                         int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(id));
                         var data = (from m in db.PolOrderMotorMTIs where m.PolOrderID == polOrderID select new { m.Manufacturer, m.Model, m.RegisteredYear }).FirstOrDefault();
 
                         filePath = string.Format("{0}{1}.pdf", Path.GetTempPath(), docNo);
-                        System.IO.File.WriteAllBytes(filePath, MuangThai.Web.Reports.ReportEngine.Quotation("", data.Manufacturer, "", data.Model, data.RegisteredYear, docNo));
+                        System.IO.File.WriteAllBytes(filePath, MuangThai.Web.Reports.Factories.ReportFactory.Quotation("", data.Manufacturer, "", data.Model, data.RegisteredYear, docNo));
                         db.Dispose();
                     }
 
@@ -992,7 +695,7 @@ namespace MuangThai.Web.Controllers
                     byte[] fileByte = AppConfig.GetBinaryFile(filePath);
                     log.Info("Call MTIService.UploadMailAttachFile");
                     string fileName = mtiService.UploadMailAttachFile(AppConfig.MTIUsername, AppConfig.MTIPassword, ".pdf", fileByte);
-                    log.Info("Call MTIService.SendMail - " + json_serializer.Serialize(new { Form = mailFrom, To = mailTo, Subject = mailSubject, Body = mailMessage, FileName = fileName }));
+                    log.Info("Call MTIService.SendMail - " + LogRedactor.Redact(json_serializer.Serialize(new { Form = mailFrom, To = mailTo, Subject = mailSubject, Body = mailMessage, FileName = fileName })));
                     mtiService.SendMail(AppConfig.MTIUsername, AppConfig.MTIPassword, mailFrom, mailTo, "", mailSubject, mailMessage, new string[] { fileName });
                     if (System.IO.File.Exists(filePath))
                     {
@@ -1015,7 +718,7 @@ namespace MuangThai.Web.Controllers
             try
             {
                 int packID = Convert.ToInt32(AppConfig.SetDecrypt(packid));
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
 
                 var packageList = from p1 in db.PolOrderMotors
                                   join p2 in db.PolicyOrders on p1.PolOrderID equals p2.PolOrderID
@@ -1127,18 +830,6 @@ namespace MuangThai.Web.Controllers
             }
         }
 
-        public ActionResult OrderDetail()
-        {
-            if (AppConfig.IsMember)
-            {
-                return View();
-            }
-            else
-            {
-                return RedirectToAction("Error", "Home");
-            }
-        }
-
         [HttpGet]
         public JsonResult OrderDetail_GetData(string id = "")
         {
@@ -1146,7 +837,7 @@ namespace MuangThai.Web.Controllers
             {
                 MTI_PolOrder model = new MTI_PolOrder();
                 int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(id));
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
 
                 var data = from c in db.PolicyOrderMTIs where c.PolOrderID == polOrderID select c;
                 foreach (var item in data)
@@ -1327,7 +1018,7 @@ namespace MuangThai.Web.Controllers
                     else if (Regex.IsMatch(model.Registration, AppConfig.RegistrationPattern))
                     {
                         JavaScriptSerializer json_serializer = new JavaScriptSerializer();
-                        LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                        MtiDbContext db = MtiDb.Create();
                         DateTime dateNow = DateTime.Now;
 
                         int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(id));
@@ -1504,7 +1195,7 @@ namespace MuangThai.Web.Controllers
                         motor.Driver2_Email = model.Driver2_Email ?? "";
                         //log.Info("Update PolOrderMotorMTI - " + json_serializer.Serialize(motor));
                         // --
-                        db.SubmitChanges();
+                        db.SaveChanges();
                         //trans.Complete();
                         //}
 
@@ -1557,12 +1248,12 @@ namespace MuangThai.Web.Controllers
                             Note = model.JobType == '2' ? "K-CAR" : "Non K-CAR"
                         });
 
-                        log.Info("Call MTIService.GetPolicyTableByJSONFormat - " + json_serializer.Serialize(new { PropId = motor.MTPropId, JsonData = jsonData }));
+                        log.Info("Call MTIService.GetPolicyTableByJSONFormat - " + LogRedactor.Redact(json_serializer.Serialize(new { PropId = motor.MTPropId, JsonData = jsonData })));
                         MTIService.MotorResponse motorResponse = mtiService.GetPolicyTableByJSONFormat(AppConfig.MTIUsername, AppConfig.MTIPassword, motor.MTPropId, false, jsonData);
                         if (motor.BuyCompulsory)
                         {
                             MTIService.MotorResponse compulsoryResponse = mtiService.GetPolicyTableByJSONFormat(AppConfig.MTIUsername, AppConfig.MTIPassword, motor.CPPropId, false, jsonData);
-                            log.Info("Response - " + json_serializer.Serialize(compulsoryResponse));
+                            log.Info("Response - " + LogRedactor.Redact(json_serializer.Serialize(compulsoryResponse)));
                         }
                     }
                     else
@@ -1632,7 +1323,7 @@ namespace MuangThai.Web.Controllers
             try
             {
                 int polOrderID = Convert.ToInt32(AppConfig.SetDecrypt(id));
-                LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                MtiDbContext db = MtiDb.Create();
                 var motor = (from c in db.PolOrderMotorMTIs where c.PolOrderID == polOrderID select c).SingleOrDefault();
                 if (motor == null || !motor.BuyCompulsory)
                 {
@@ -1703,18 +1394,6 @@ namespace MuangThai.Web.Controllers
             return Math.Ceiling(value).ToString("#,##0.##");
         }
 
-        public ActionResult Quotation()
-        {
-            if (AppConfig.IsMember)
-            {
-                return View();
-            }
-            else
-            {
-                return RedirectToAction("Error", "Home");
-            }
-        }
-
         [HttpPost]
         public JsonResult Quotation_GetData(string textSearch, string startDate, string endDate, int pageSize, int pageNumber)
         {
@@ -1722,7 +1401,7 @@ namespace MuangThai.Web.Controllers
             {
                 if (AppConfig.IsMember)
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     var data = from c in db.QuotationHeadMTIs
                                join a in (
                                    from a1 in db.Agents
@@ -1831,20 +1510,6 @@ namespace MuangThai.Web.Controllers
             }
         }
 
-        /// <summary>ดาวน์โหลดใบเสนอราคา (PDF) — ทดแทนหน้า Reports/Quotation.aspx เดิมของ DevExpress</summary>
-        [HttpGet]
-        public ActionResult Quotation_Pdf(string no)
-        {
-            if (!AppConfig.IsMember) return Unauthorized();
-            using (var db = new LinqDataClassesDataContext())
-            {
-                var h = db.QuotationHeadMTIs.Where(c => c.QuotationNo == no && c.AgentID == AppConfig.AgentID)
-                    .Select(c => new { c.CarBrand, c.CarBrandName, c.CarModel, c.CarModelName, c.CarYear }).FirstOrDefault();
-                if (h == null) return NotFound();
-                return File(MuangThai.Web.Reports.ReportEngine.Quotation(h.CarBrand, h.CarBrandName, h.CarModel, h.CarModelName, h.CarYear, no), "application/pdf", no + ".pdf");
-            }
-        }
-
         [HttpPost]
         public JsonResult Quotation_Delete(string key)
         {
@@ -1856,16 +1521,16 @@ namespace MuangThai.Web.Controllers
                 {
                     // --
                     int dataID = Convert.ToInt32(AppConfig.SetDecrypt(key));
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
                     JavaScriptSerializer json_serializer = new JavaScriptSerializer();
                     log.Info("Delete data in QuotationHeadMTI - " + json_serializer.Serialize(new { QuotID = dataID }));
                     var data = from c in db.QuotationHeadMTIs where c.QuotID == dataID && c.AgentID == AppConfig.AgentID select c;
                     foreach (var item in data)
                     {
-                        db.QuotationHeadMTIs.DeleteOnSubmit(item);
+                        db.QuotationHeadMTIs.Remove(item);
                         var detail = from c in db.QuotationDetailMTIs where c.QuotID == dataID select c;
-                        db.QuotationDetailMTIs.DeleteAllOnSubmit(detail);
-                        db.SubmitChanges();
+                        db.QuotationDetailMTIs.RemoveRange(detail);
+                        db.SaveChanges();
                     }
 
                 }
@@ -1883,18 +1548,6 @@ namespace MuangThai.Web.Controllers
             return Json(new { InSession = AppConfig.IsMember, Action = action, Message = message }, JsonRequestBehavior.AllowGet);
         }
 
-        public ActionResult ReportOrder()
-        {
-            if (AppConfig.IsMember)
-            {
-                return View();
-            }
-            else
-            {
-                return RedirectToAction("Error", "Home");
-            }
-        }
-
         [HttpPost]
         public JsonResult ReportOrder_GetData(char searchJob, string searchType, string textSearch, string dateType, string startDate, string endDate, int pageSize, int pageNumber, string saleType)
         {
@@ -1902,7 +1555,7 @@ namespace MuangThai.Web.Controllers
             {
                 if (AppConfig.IsMember)
                 {
-                    LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+                    MtiDbContext db = MtiDb.Create();
 
                     string agentName = db.Agents.Where(c => c.AgentID == AppConfig.AgentID).Select(c => c.Name).FirstOrDefault();
 
@@ -2092,7 +1745,7 @@ namespace MuangThai.Web.Controllers
             table.Columns.Add("Loan number", typeof(string));
             table.Columns.Add("วิธีการเสนอขายกรมธรรม์", typeof(string));
 
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
 
             var groupData = from a1 in db.Agents
                             join a2 in db.AgentGroups on a1.AgentGroupID equals a2.AgentGroupID
@@ -2268,7 +1921,7 @@ namespace MuangThai.Web.Controllers
             //        {
             //            itemUp.OrderStatus = 3;
             //        }
-            //        db.SubmitChanges();
+            //        db.SaveChanges();
             //        count = 0;
             //        orderIDList.Clear();
             //    }
@@ -2323,7 +1976,7 @@ namespace MuangThai.Web.Controllers
             //table.Columns.Add("เลขที่ กธ.", typeof(string));
             //table.Columns.Add("หมายเหตุ", typeof(string));
 
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
 
             var groupData = from a1 in db.Agents
                             join a2 in db.AgentGroups on a1.AgentGroupID equals a2.AgentGroupID
@@ -2510,7 +2163,7 @@ namespace MuangThai.Web.Controllers
 
             List<FilterItemModel> policyTypeList = AppConfig.PolicyTypeList();
 
-            LinqDataClassesDataContext db = new LinqDataClassesDataContext();
+            MtiDbContext db = MtiDb.Create();
 
             var groupData = from a1 in db.Agents
                             join a2 in db.AgentGroups on a1.AgentGroupID equals a2.AgentGroupID

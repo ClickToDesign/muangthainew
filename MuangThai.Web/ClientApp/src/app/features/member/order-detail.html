@@ -1,0 +1,1384 @@
+<div id="divMemOrderDetail" class="page-memlogin">
+    <section class="container-fluid">
+        <div class="container">
+            <div>
+                <small class="pull-right">{{ auth.me().Version }}</small>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <p>&nbsp;</p>
+                    <div class="row">
+                        <div class="col-sm-9">
+                            <h3 class="text-blue"><i class="fa fa-tasks"></i> รายละเอียดการสั่งซื้อของสมาชิก</h3>
+                        </div>
+                        <div class="col-sm-3">
+                            <p></p>
+                            <p><a href="~/Member/#/order" class="btn btn-danger pull-right"><i class="fa fa fa-reply"></i> กลับไปหน้าแสดงรายการ</a></p>
+                        </div>
+                    </div>
+                    <div class="pol-box">
+                        <div class="row">
+                            <div class="col-sm-10">
+                                <h3 [hidden]="!(f.JobType==='1')"><strong>งานประกันภัยรถยนต์สำหรับลูกค้าทั่วไป</strong></h3>
+                                <h3 [hidden]="!(f.JobType==='2')"><strong>งานประกันภัยรถยนต์สำหรับลูกค้าโอนเล่มสินเชื่อเงินให้ใจ</strong></h3>
+                                <h3 class="text-danger" [hidden]="!(Form === undefined)"><span class="glyphicon glyphicon-refresh spinning"></span> กำลังโหลดข้อมูล</h3>
+                                <div [hidden]="!(Form !== undefined)">
+                                    <h3>รถ <strong class="text-green">{{ f.Manufacturer }} {{ f.Model }}</strong> ปี&nbsp;{{ f.RegisteredYear }} ({{ f.RateGroupName }})</h3>
+                                    <h4>
+                                        {{ f.WorkShop }},
+                                        ทุนประกัน {{ f.SumInsured | number:'1.0-0' }} บาท,
+                                        ค่าเสียหายส่วนแรก {{ f.Deduct | number:'1.0-0' }} บาท
+                                        ( <strong class="text-blue">{{ f.CampaignCode }}</strong> )
+                                    </h4>
+                                    <h3>
+                                        รวมเบี้ยประกันภัย <span class="text-yellow">
+                                            <strong [hidden]="!(f.BuyCompulsory!==true)">{{ f.CurrentTermAmt | number:'1.2-2' }}</strong>
+                                            <strong [hidden]="!(f.BuyCompulsory===true)">{{ f.NetPremTotal | number:'1.2-2' }}</strong>
+                                        </span>
+                                        บาท
+                                    </h3>
+                                    <br />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <button type="button" class="btn btn-success pull-right" (click)="btnPrintApplicationClick()" [hidden]="!(f.OrderStatus!=='2'&&Form !== undefined)"><h4><i class="fa fa-print"></i> {{ f.JobType==='2' ? 'พิมพ์ใบเสนอเบี้ยประกันภัยรถยนต์' : 'พิมพ์ใบคำขอ' }}</h4></button>
+                                
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-horizontal">
+                                    <div class="nav-tabs-custom ">
+                                        <ul class="nav nav-tabs " id="myTab">
+                                            <li [class.active]="tab===1"><a (click)="tab=1" style="cursor:pointer"><strong><i class="fa fa-chevron-circle-right"></i> บันทึกข้อมูลผู้เอาประกัน,ข้อมูลรถยนต์</strong></a></li>
+                                            <li [class.active]="tab===2"><a (click)="tab=2" style="cursor:pointer"><strong><i class="fa fa-chevron-circle-right"></i> บันทึกข้อมูลระบุผู้ขับขี่</strong></a></li>
+                                        </ul>
+                                        <div class="tab-content">
+                                            <div class="tab-pane" [class.active]="tab===1" id="tab_1">
+                                                <br />
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">สถานะกรมธรรม์</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.PolicyStatus" [disabled]="true">
+                                                                    <option value="N">ใหม่</option>
+                                                                    
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm" [hidden]="!(f.JobType==='1')">
+                                                            <label class="col-sm-4 control-label">เลขที่ข้อเสนอ</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.QNumPremium" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row" [hidden]="!(f.JobType==='2')">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">Loan Number</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.LoanNumber">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เลขที่ข้อเสนอ</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.QNumPremium" [disabled]="true">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row" [hidden]="!(f.PolicyStatus==='R')">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ต่ออายุปีที่</label>
+                                                            <div class="col-sm-8">
+                                                                <input maxlength="2" type="text" class="form-control key-number" [(ngModel)]="f.Renewyr" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span>เลข กธ. ปีที่แล้ว</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="8" class="form-control" [(ngModel)]="f.PreviousPolicyNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> วันเริ่มคุ้มครอง </label>
+                                                            <div class="col-sm-8">
+                                                                <input readonly type="text" class="form-control datepicker-effdate" [(ngModel)]="f.EffectiveDt" (ngModelChange)="Form_EffectiveDt_Change()">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">วันที่สิ้นสุด </label>
+                                                            <div class="col-sm-8">
+                                                                <input readonly type="text" class="form-control" [(ngModel)]="f.ExpirationDt">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group form-sm ng-cloak" [hidden]="!(f.PolicyTypeCd==='1')">
+                                                    <label class="col-sm-2 control-label"></label>
+                                                    <div class="col-sm-10">
+                                                        <div class="well well-sm"><i class="glyphicon glyphicon-exclamation-sign text-blue"></i> <span class="text-yellow">ความคุ้มครองจะเริ่มหลังจากรถยนต์ของท่านผ่านการตรวจสภาพจากบริษัทฯเรียบร้อยแล้ว</span></div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group form-sm">
+                                                    <label class="col-sm-2 control-label">หมายเหตุ</label>
+                                                    <div class="col-sm-10">
+                                                        <input type="text" maxlength="255" class="form-control" [(ngModel)]="f.RemarkText" [disabled]="IsDisable">
+                                                    </div>
+                                                </div>
+                                                <h3>ข้อมูลผู้เอาประกัน</h3>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> คำนำหน้า</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.InsuredTitle" [disabled]="IsDisable" (ngModelChange)="Form_InsuredTitleChange()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of PrefixList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ชื่อผู้ประกัน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.InsuredName" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> นามสกุล</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.InsuredSurname" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ประเภทผู้ประกัน</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.InsuredType" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option value="1" [hidden]="!(InsuredTitleType==='1')">บุคคลธรรมดา</option>
+                                                                    <option value="2" [hidden]="!(InsuredTitleType!=='1')">นิติบุคคล</option>
+                                                                    <option value="3" [hidden]="!(InsuredTitleType==='1')">ชาวต่างชาติ</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">
+                                                                <span class="text-danger">*</span>
+                                                                <span [hidden]="!(f.InsuredType!=='2'&&f.InsuredType!=='3')">บัตรประชาชน</span>
+                                                                <span [hidden]="!(f.InsuredType==='2')">เลขที่นิติบุคคล</span>
+                                                                <span [hidden]="!(f.InsuredType==='3')">Passport No</span>
+                                                            </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.InsuredUniqueID" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">วันบัตรหมดอายุ</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" class="form-control datepicker" readonly [(ngModel)]="f.InsuredUniqueExpDate" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> วันเกิด</label>
+                                                            <div class="col-sm-8">
+                                                                <input readonly type="text" class="form-control datepicker-birthday" [(ngModel)]="f.BirthDt" (ngModelChange)="Form_BirthDtChange()">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">อายุ</label>
+                                                            <div class="col-sm-8">
+                                                                <div class="row">
+                                                                    <div class="col-xs-5">
+                                                                        <div class="input-group">
+                                                                            <input maxlength="2" type="text" class="form-control key-number" [(ngModel)]="f.Age" [disabled]="IsDisable">
+                                                                            <span class="input-group-addon">ปี</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-xs-7">
+                                                                        <div class="input-group">
+                                                                            <span class="input-group-addon">เพศ</span>
+                                                                            <select class="form-control" [(ngModel)]="f.Gender" [disabled]="IsDisable">
+                                                                                <option value="">-เลือก-</option>
+                                                                                <option value="M">ชาย</option>
+                                                                                <option value="F">หญิง</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">สัญชาติ</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.NationalityID" [disabled]="IsDisable" (ngModelChange)="Form_NationalityIDChange()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item.Code)+''" *ngFor="let item of NationalityList">{{ item.Name }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> อาชีพ</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.OccupationID" [disabled]="IsDisable" (ngModelChange)="Form_OccupationIDChange()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item.ID)+''" *ngFor="let item of OccupationList">{{ item.Name }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ลักษณะงาน</label>
+                                                            <div class="col-sm-8">
+                                                                
+                                                                <select class="form-control" [(ngModel)]="f.OccupationDesc" [disabled]="true">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item.Desc)+''" *ngFor="let item of OccupationList">{{ item.Desc }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">รายได้/เดือน</label>
+                                                            <div class="col-sm-8">
+                                                                <div class="input-group">
+                                                                    <input type="text" maxlength="30" class="form-control key-number" [(ngModel)]="f.IncomePerMonth" [disabled]="IsDisable">
+                                                                    <span class="input-group-addon">บาท</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+
+                                                    </div>
+                                                </div>
+                                                <strong>ที่อยู่ตามทะเบียนบ้าน</strong>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เลขที่</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.HouseNo" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">หมู่บ้าน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.VillageName" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">หมู่</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.VillageNo" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ซอย</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Lane" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ถนน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Road" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">จังหวัด</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Province" [disabled]="IsDisable" (ngModelChange)="Form_Province_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ProvinceList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เขต/อำเภอ</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.District" [disabled]="IsDisable" (ngModelChange)="Form_District_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of DistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">แขวง/ตำบล</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.SubDistrict" [disabled]="IsDisable" (ngModelChange)="Form_SubDistrict_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of SubDistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">รหัสไปรษณีย์</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.PostalCode" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of PostalCodeList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เบอร์มือถือ <br /><small class="text-muted">(ตัวเลข 10 หลัก)</small></label>
+                                                            <div class="col-sm-8">
+                                                                <input digits-only inputmode="numeric" maxlength="10" type="text" class="form-control key-number" [(ngModel)]="f.MobilePhoneNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เบอร์บ้าน <br /><small class="text-muted">(ตัวเลข 9 หลัก)</small></label>
+                                                            <div class="col-sm-8">
+                                                                <input digits-only inputmode="numeric" type="text" maxlength="9" class="form-control key-number" [(ngModel)]="f.PhoneNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เบอร์ที่ทำงาน </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.OfficePhoneNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">อีเมล์ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control key-email" [(ngModel)]="f.EmailAddr" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <p>
+                                                    <strong><span class="text-danger">*</span> ที่อยู่ปัจจุบัน/ส่งเอกสาร</strong> &nbsp;&nbsp;&nbsp;<input type="checkbox" [(ngModel)]="chbCopyAddress" [disabled]="IsDisable" (ngModelChange)="chbCopyAddressChange()" /> ใช้ที่อยู่ตามทะเบียนบ้าน
+                                                </p>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> เลขที่</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Cont_HouseNo" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">หมู่บ้าน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Cont_VillageName" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">หมู่</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Cont_VillageNo" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ซอย</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Cont_Lane" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ถนน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Cont_Road" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> จังหวัด</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Cont_Province" [disabled]="IsDisable" (ngModelChange)="Form_ContProvince_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ProvinceList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> เขต/อำเภอ</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Cont_District" [disabled]="IsDisable" (ngModelChange)="Form_ContDistrict_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ContDistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> แขวง/ตำบล</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Cont_SubDistrict" [disabled]="IsDisable" (ngModelChange)="Form_ContSubDistrict_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ContSubDistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> รหัสไปรษณีย์</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Cont_PostalCode" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ContPostalCodeList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> เบอร์มือถือ <br /><small class="text-muted">(ตัวเลข 10 หลัก)</small></label>
+                                                            <div class="col-sm-8">
+                                                                <input digits-only inputmode="numeric" maxlength="10" type="text" class="form-control key-number" [(ngModel)]="f.Cont_MobilePhone" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เบอร์บ้าน <br /><small class="text-muted">(ตัวเลข 9 หลัก)</small></label>
+                                                            <div class="col-sm-8">
+                                                                <input digits-only inputmode="numeric" type="text" maxlength="9" class="form-control key-number" [(ngModel)]="f.Cont_PhoneNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เบอร์ที่ทำงาน </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.Cont_OfficePhone" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"> อีเมล์ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control key-email" [(ngModel)]="f.Cont_EmailAddr" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <strong>ที่อยู่ที่ทำงาน</strong>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ชื่อบริษัท</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="250" class="form-control" [(ngModel)]="f.Work_CompName" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เลขที่</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Work_HouseNo" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ชั้น</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Work_Floor" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">อาคาร</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Work_Building" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ซอย</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Work_Lane" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">ถนน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Work_Road" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">จังหวัด</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Work_Province" [disabled]="IsDisable" (ngModelChange)="Form_WorkProvince_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of ProvinceList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เขต/อำเภอ</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Work_District" [disabled]="IsDisable" (ngModelChange)="Form_WorkDistrict_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of WorkDistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">แขวง/ตำบล</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Work_SubDistrict" [disabled]="IsDisable" (ngModelChange)="Form_WorkSubDistrict_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of WorkSubDistrictList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">รหัสไปรษณีย์</label>
+                                                            <div class="col-sm-8">
+                                                                <select class="form-control" [(ngModel)]="f.Work_PostalCode" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option [value]="''+(item)+''" *ngFor="let item of WorkPostalCodeList">{{ item }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                
+                                                <strong>ผู้รับผลประโยชน์</strong>
+                                                <div class="form-group form-sm">
+                                                    <label class="col-sm-2 control-label">ชื่อผู้รับผลประโยชน์</label>
+                                                    <div class="col-sm-10">
+                                                        <select class="form-control" [(ngModel)]="f.Beneficiaries" [disabled]="IsDisable||f.JobType==='2'">
+                                                            <option value="">--- เลือก ---</option>
+                                                            <option [value]="''+(item.ClientNo)+''" *ngFor="let item of BenefitList">{{ item.BenefitName }}</option>
+                                                        </select>
+                                                        
+                                                    </div>
+                                                </div>
+
+                                                <h3>ข้อมูลรถ</h3>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ยี่ห้อรถ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" class="form-control" [(ngModel)]="f.Manufacturer" [disabled]="true">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> รุ่นรถ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" class="form-control" [(ngModel)]="f.Model" [disabled]="true">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">น้ำหนักรถ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="10" class="form-control key-number" [(ngModel)]="f.GrossVehOrCombinedWeight" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> จำนวนที่นั่ง </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="10" class="form-control key-number" [(ngModel)]="f.SeatingCapacity" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> เลขตัวถัง</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control key-eng-number key-upper" [(ngModel)]="f.ChassisSerialNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label">เลขเครื่องยนต์ </label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="50" class="form-control key-eng-number key-upper" [(ngModel)]="f.EngineSerialNumber" [disabled]="IsDisable">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> เลขทะเบียน</label>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" maxlength="10" class="form-control key-thai-number" [(ngModel)]="f.Registration" [disabled]="IsDisable" (blur)="Form_Registration_Blur()">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ทะเบียนจังหวัด</label>
+                                                            <div class="col-sm-8">
+                                                                <select type="text" class="form-control" [(ngModel)]="f.RegisteredProvCd" [disabled]="IsDisable || IsRegisteredProvLocked" (ngModelChange)="Form_RegisteredProvCd_Change()">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option value="99">ป้ายแดง</option>
+                                                                    <option [value]="''+(item.PrvShort)+''" *ngFor="let item of CarProvinceList">{{ item.PrvName }}</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <div class="form-group form-sm">
+                                                            <label class="col-sm-4 control-label"><span class="text-danger">*</span> ประเภททะเบียน</label>
+                                                            <div class="col-sm-8">
+                                                                <select type="text" class="form-control" [(ngModel)]="f.LicensePlateType" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    <option value="general">ทั่วไป</option>
+                                                                    
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+
+                                                <h3 [hidden]="!(f.JobType!=='2')">นัดตรวจสภาพรถ</h3>
+                                                <div class="row" [hidden]="!(f.JobType!=='2')">
+                                                    <div class="col-sm-6">
+                                                        <div class="well" style="cursor:pointer" [ngClass]="f.TypeSendImage==='1'?'well-blue':'well-gray'">
+                                                            <div class="form-inline">
+                                                                <label class="radio iradio">
+                                                                    <input type="radio" value="1" [(ngModel)]="f.TypeSendImage" [disabled]="f.PolicyTypeCd!=='1'">&nbsp;&nbsp;ระบุวัน/เวลาที่สะดวกให้เจ้าหน้าที่ติดต่อกลับเพื่อนัดตรวจสภาพรถ
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                        <div [hidden]="!(f.TypeSendImage==='1')">
+                                                            แจ้งวันและเวลาที่สะดวกให้เจ้าหน้าที่ติดต่อกลับเพื่อนัดตรวจสภาพรถ
+                                                            <p></p>
+                                                            <div class="col-sm-6">
+                                                                <label><i class="fa fa-calendar"></i> วันที่</label>
+                                                                
+                                                                <input readonly type="text" class="form-control datepicker-sendimagedate" [(ngModel)]="f.SendImageDate" [disabled]="IsDisable">
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <label><i class="fa fa-clock-o"></i> ช่วงเวลา</label>
+                                                                <select type="text" class="form-control" [(ngModel)]="f.ContactTime" [disabled]="IsDisable">
+                                                                    <option value="">--- เลือก ---</option>
+                                                                    
+                                                                    <option value="08.30 - 11.00">08.30 - 11.00</option>
+                                                                    <option value="11.00 - 14.00">11.00 - 14.00</option>
+                                                                    <option value="14.00 - 17.00">14.00 - 17.00</option>
+                                                                </select>
+                                                            </div>
+                                                            <p></p>
+                                                            <div class="col-sm-6">
+                                                                <p></p>
+                                                                <label><i class="fa fa-user"></i> ชื่อผู้ติดต่อ</label>
+                                                                <input type="text" class="form-control" maxlength="100" [(ngModel)]="f.CarInspectionName" [disabled]="IsDisable">
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <p></p>
+                                                                <label><i class="fa fa-phone"></i> เบอร์โทรผู้ติดต่อ</label>
+                                                                <input digits-only inputmode="numeric" type="text" class="form-control key-number" maxlength="10" [(ngModel)]="f.CarInspectionContract" [disabled]="IsDisable">
+                                                            </div>
+                                                            <p></p>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane" [class.active]="tab===2" id="tab_2">
+                                                <br />
+                                                <h3>ข้อมูลผู้ขับขี่ที่ 1</h3>
+                                                <div class="row">
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">คำนำหน้า</label>
+                                                                <div class="col-sm-8">
+                                                                    <select type="text" class="form-control" [(ngModel)]="f.Driver1_InsuredTitle" [disabled]="IsDisable">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of PrefixList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">ชื่อ</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.Driver1_InsuredName" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">นามสกุล</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.Driver1_InsuredSurname" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">วันเกิด</label>
+                                                                <div class="col-sm-8">
+                                                                    <input readonly type="text" class="form-control datepicker-birthday" [(ngModel)]="f.Driver1_BirthDt" [disabled]="IsDisable" (ngModelChange)="Form_Driver1BirthDtChange()">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">อายุ</label>
+                                                                <div class="col-sm-8">
+                                                                    <div class="input-group">
+                                                                        <input maxlength="2" type="text" class="form-control key-number" [(ngModel)]="f.Driver1_Age" [disabled]="IsDisable">
+                                                                        <span class="input-group-addon">ปี</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เลขบัตรประชาชน</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="13" class="form-control key-number" [(ngModel)]="f.Driver1_InsuredUniqueID" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เลขที่ใบขับขี่</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.Driver1_LicenseNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group form-sm">
+                                                        <label class="col-sm-2 control-label">อาชีพ</label>
+                                                        <div class="col-sm-10">
+                                                            <select class="form-control" [(ngModel)]="f.Driver1_OccupationID" [disabled]="IsDisable">
+                                                                <option value="">--- เลือก ---</option>
+                                                                <option [value]="''+(item.ID)+''" *ngFor="let item of OccupationList">{{ item.Name }}</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group form-sm">
+                                                        <label class="col-sm-2 control-label">ที่อยู่</label>
+                                                        <div class="col-sm-10">
+                                                            <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Driver1_Addr" [disabled]="IsDisable">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">จังหวัด :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver1_Province" [disabled]="IsDisable" (ngModelChange)="Form_Driver1_Province_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of ProvinceList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เขต/อำเภอ :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver1_District" [disabled]="IsDisable" (ngModelChange)="Form_Driver1_District_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver1DistrictList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">แขวง/ตำบล :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver1_SubDistrict" [disabled]="IsDisable" (ngModelChange)="Form_Driver1_SubDistrict_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver1SubDistrictList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">รหัสไปรษณีย์ :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver1_PostalCode" [disabled]="IsDisable">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver1PostalCodeList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์มือถือ<br /><small class="text-muted">(ตัวเลข 10 หลัก)</small></label>
+                                                                <div class="col-sm-8">
+                                                                    <input digits-only inputmode="numeric" type="text" maxlength="10" class="form-control key-number" [(ngModel)]="f.Driver1_MobilePhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์บ้าน<br /><small class="text-muted">(ตัวเลข 9 หลัก)</small></label>
+                                                                <div class="col-sm-8">
+                                                                    <input digits-only inputmode="numeric" type="text" maxlength="9" class="form-control key-number" [(ngModel)]="f.Driver1_PhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์ที่ทำงาน</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.Driver1_OfficePhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">อีเมล์</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="255" class="form-control key-email" [(ngModel)]="f.Driver1_Email" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <h3>ข้อมูลผู้ขับขี่ที่ 2</h3>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">คำนำหน้า</label>
+                                                                <div class="col-sm-8">
+                                                                    <select type="text" class="form-control" [(ngModel)]="f.Driver2_InsuredTitle" [disabled]="IsDisable">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of PrefixList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">ชื่อ</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.Driver2_InsuredName" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">นามสกุล</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="60" class="form-control" [(ngModel)]="f.Driver2_InsuredSurname" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">วันเกิด</label>
+                                                                <div class="col-sm-8">
+                                                                    <input readonly type="text" class="form-control datepicker-birthday" [(ngModel)]="f.Driver2_BirthDt" [disabled]="IsDisable" (ngModelChange)="Form_Driver2BirthDtChange()">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">อายุ</label>
+                                                                <div class="col-sm-8">
+                                                                    <div class="input-group">
+                                                                        <input maxlength="2" type="text" class="form-control key-number" [(ngModel)]="f.Driver2_Age" [disabled]="IsDisable">
+                                                                        <span class="input-group-addon">ปี</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เลขบัตรประชาชน</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="13" class="form-control key-number" [(ngModel)]="f.Driver2_InsuredUniqueID" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เลขที่ใบขับขี่</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.Driver2_LicenseNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group form-sm">
+                                                        <label class="col-sm-2 control-label">อาชีพ</label>
+                                                        <div class="col-sm-10">
+                                                            <select class="form-control" [(ngModel)]="f.Driver2_OccupationID" [disabled]="IsDisable">
+                                                                <option value="">--- เลือก ---</option>
+                                                                <option [value]="''+(item.ID)+''" *ngFor="let item of OccupationList">{{ item.Name }}</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="form-group form-sm">
+                                                        <label class="col-sm-2 control-label">ที่อยู่</label>
+                                                        <div class="col-sm-10">
+                                                            <input type="text" maxlength="50" class="form-control" [(ngModel)]="f.Driver2_Addr" [disabled]="IsDisable">
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">จังหวัด :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver2_Province" [disabled]="IsDisable" (ngModelChange)="Form_Driver2_Province_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of ProvinceList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เขต/อำเภอ :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver2_District" [disabled]="IsDisable" (ngModelChange)="Form_Driver2_District_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver2DistrictList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">แขวง/ตำบล :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver2_SubDistrict" [disabled]="IsDisable" (ngModelChange)="Form_Driver2_SubDistrict_Change()">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver2SubDistrictList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">รหัสไปรษณีย์ :</label>
+                                                                <div class="col-sm-8">
+                                                                    <select class="form-control" [(ngModel)]="f.Driver2_PostalCode" [disabled]="IsDisable">
+                                                                        <option value="">--- เลือก ---</option>
+                                                                        <option [value]="''+(item)+''" *ngFor="let item of Driver2PostalCodeList">{{ item }}</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์มือถือ<br /><small class="text-muted">(ตัวเลข 10 หลัก)</small></label>
+                                                                <div class="col-sm-8">
+                                                                    <input digits-only inputmode="numeric" type="text" maxlength="10" class="form-control key-number" [(ngModel)]="f.Driver2_MobilePhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์บ้าน<br /><small class="text-muted">(ตัวเลข 9 หลัก)</small></label>
+                                                                <div class="col-sm-8">
+                                                                    <input digits-only inputmode="numeric" type="text" maxlength="9" class="form-control key-number" [(ngModel)]="f.Driver2_PhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">เบอร์ที่ทำงาน</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="20" class="form-control" [(ngModel)]="f.Driver2_OfficePhoneNumber" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <div class="form-group form-sm">
+                                                                <label class="col-sm-4 control-label">อีเมล์</label>
+                                                                <div class="col-sm-8">
+                                                                    <input type="text" maxlength="255" class="form-control key-email" [(ngModel)]="f.Driver2_Email" [disabled]="IsDisable">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <h3>ราคาเบี้ยประกัน  <br class="visible-xs visible-sm visible-md" /><strong class="text-blue">{{ f.CurrentTermAmt | number:'1.2-2' }}</strong> บาท&nbsp;&nbsp;</h3>
+                                
+                            </div>
+                            <div class="col-sm-12" [hidden]="!(f.BuyCompulsory===true)">
+                                
+                                <div class="cp-buy-header">
+                                    <div class="cp-buy-header-left">
+                                        <label class="cp-buy-check radio iradio">
+                                            <input type="checkbox" aria-describedby="cpBuyPremOrder" [(ngModel)]="f.BuyCompulsory" [disabled]="true">
+                                        </label>
+                                        <span class="cp-buy-label">ต้องการซื้อ พรบ.</span>
+                                        <span id="cpBuyPremOrder" class="cp-buy-price" [hidden]="!(IsCPPremiumReady && !IsCPPremiumLoading)">{{ f.CPNetPrem | number:'1.2-2' }} บาท</span>
+                                        <span class="cp-buy-price is-pending" role="status" [hidden]="!(IsCPPremiumLoading)"><i class="glyphicon glyphicon-refresh spinning"></i> กำลังคำนวณเบี้ย</span>
+                                        <span class="cp-buy-price is-pending" role="alert" [hidden]="!(!IsCPPremiumLoading && (CPPremiumError || CPDateError))">คำนวณเบี้ยไม่สำเร็จ</span>
+                                    </div>
+                                    <div class="cp-buy-header-right" aria-live="polite">
+                                        <i class="fa fa-calculator" aria-hidden="true"></i>
+                                        <span class="cp-buy-prorata" [hidden]="!(IsCPPremiumReady && !IsCPPremiumLoading)">คำนวณเบี้ย Pro-rata ตามจำนวนวันจริง</span>
+                                        <span class="cp-buy-prorata is-pending" [hidden]="!(IsCPPremiumLoading)">กำลังคำนวณเบี้ย Pro-rata ตามจำนวนวันจริง</span>
+                                        <span class="cp-buy-prorata is-pending" [hidden]="!(!IsCPPremiumLoading && (CPPremiumError || CPDateError))">คำนวณเบี้ย Pro-rata ไม่สำเร็จ</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 cp-coverage-panel" role="group" aria-labelledby="cpCoverageHeadingOrder" [hidden]="!(f.BuyCompulsory===true)" [ngClass]="{'is-readonly': IsDisable}">
+                                
+                                <h4 id="cpCoverageHeadingOrder" class="cp-coverage-title">ระยะเวลาคุ้มครอง พ.ร.บ.</h4>
+                                <p class="cp-coverage-hint">
+                                            เพื่อเป็นไปตามที่สำนักงาน คปภ. กำหนด ผู้เอาประกันภัยต้องเลือกความคุ้มครองให้ตรงกับวันสิ้นสุดภาษีรถ (สูงสุดไม่เกิน 2 ปี นับจากวันเริ่มคุ้มครอง)
+                                        </p>
+                                <div class="cp-coverage-cards" role="radiogroup" aria-labelledby="cpCoverageHeadingOrder">
+                                    <div class="cp-coverage-card" [ngClass]="{'is-selected': CPCoverageMode==='1'}">
+                                        <label class="cp-coverage-card-head">
+                                            <input class="cp-coverage-input" type="radio" name="cpCoverageModeOrder" value="1" [(ngModel)]="CPCoverageMode" [disabled]="IsDisable" (ngModelChange)="Form_CPCoverageModeChange('1')">
+                                            <span class="cp-coverage-card-main">
+                                                <span class="cp-coverage-radio" aria-hidden="true"></span>
+                                                <span class="cp-coverage-card-copy">
+                                                    <span class="cp-coverage-card-title">ตามกรมธรรม์ภาคสมัครใจ</span>
+                                                    
+                                                </span>
+                                            </span>
+                                        </label>
+                                        <div class="cp-coverage-card-body" [hidden]="!(CPCoverageMode==='1')">
+                                            <div class="cp-coverage-fields">
+                                                <div class="cp-coverage-field">
+                                                    <label for="cpEffOrderMode1">วันเริ่มความคุ้มครอง วัน/เดือน/ปี พ.ศ.</label>
+                                                    <input id="cpEffOrderMode1" readonly type="text" class="form-control" aria-readonly="true" [(ngModel)]="f.CPEffectiveDt">
+                                                </div>
+                                                <div class="cp-coverage-field">
+                                                    <label for="cpExpOrderMode1">วันสิ้นสุดความคุ้มครอง วัน/เดือน/ปี พ.ศ.</label>
+                                                    <input id="cpExpOrderMode1" readonly type="text" class="form-control" aria-readonly="true" [(ngModel)]="f.CPExpirationDt">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="cp-coverage-alert cp-coverage-alert-warn" role="status" [hidden]="!(IsCPPremiumLoading)">
+                                                <i class="glyphicon glyphicon-refresh spinning" aria-hidden="true"></i> กำลังคำนวณเบี้ย พ.ร.บ. ตามจำนวนวันจริง
+                                            </div>
+                                            <div class="cp-coverage-alert cp-coverage-alert-error" role="alert" [hidden]="!(!IsCPPremiumLoading && CPPremiumError && !CPDateError)">{{ CPPremiumError }}</div>
+                                            <div class="cp-coverage-alert cp-coverage-alert-error" role="alert" [hidden]="!(CPDateError)">{{ CPDateError }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="cp-coverage-card" [ngClass]="{'is-selected': CPCoverageMode==='2'}">
+                                        <label class="cp-coverage-card-head">
+                                            <input class="cp-coverage-input" type="radio" name="cpCoverageModeOrder" value="2" [(ngModel)]="CPCoverageMode" [disabled]="IsDisable" (ngModelChange)="Form_CPCoverageModeChange('2')">
+                                            <span class="cp-coverage-card-main">
+                                                <span class="cp-coverage-radio" aria-hidden="true"></span>
+                                                <span class="cp-coverage-card-copy">
+                                                    <span class="cp-coverage-card-title">เลือกตามวันสิ้นสุดภาษีรถ</span>
+                                                    
+                                                </span>
+                                            </span>
+                                        </label>
+                                        <div class="cp-coverage-card-body" [hidden]="!(CPCoverageMode==='2')" (click)="$event.stopPropagation()">
+                                            <div class="cp-coverage-fields">
+                                                <div class="cp-coverage-field">
+                                                    <label for="cpEffOrderMode2"><span class="text-danger" aria-hidden="true">*</span> วันเริ่มความคุ้มครอง วัน/เดือน/ปี พ.ศ.</label>
+                                                    <input id="cpEffOrderMode2" readonly type="text" class="form-control datepicker-cpeffdate" aria-required="true" [(ngModel)]="f.CPEffectiveDt" [disabled]="IsDisable" (ngModelChange)="Form_CPEffectiveDt_Change()">
+                                                </div>
+                                                <div class="cp-coverage-field">
+                                                    <label for="cpExpOrderMode2"><span class="text-danger" aria-hidden="true">*</span> วันสิ้นสุดความคุ้มครอง วัน/เดือน/ปี พ.ศ.</label>
+                                                    <input id="cpExpOrderMode2" readonly type="text" class="form-control datepicker-cpexpdate" aria-required="true" [(ngModel)]="f.CPExpirationDt" [disabled]="IsDisable" (ngModelChange)="Form_CPExpirationDt_Change()">
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="cp-coverage-alert cp-coverage-alert-warn" role="status" [hidden]="!(IsCPPremiumLoading)">
+                                                <i class="glyphicon glyphicon-refresh spinning" aria-hidden="true"></i> กำลังคำนวณเบี้ย พ.ร.บ. ตามจำนวนวันจริง
+                                            </div>
+                                            <div class="cp-coverage-alert cp-coverage-alert-error" role="alert" [hidden]="!(!IsCPPremiumLoading && CPPremiumError && !CPDateError)">{{ CPPremiumError }}</div>
+                                            <div class="cp-coverage-alert cp-coverage-alert-error" role="alert" [hidden]="!(CPDateError)">{{ CPDateError }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cp-prorata-box" role="status" aria-live="polite">
+                                    <h5 class="cp-prorata-box-head">คำนวณค่าเบี้ยประกันภัย (บาท)</h5>
+                                    <div class="cp-prorata-box-body">
+                                        <p class="cp-prorata-amount" [hidden]="!(IsCPPremiumReady && !IsCPPremiumLoading)">{{ f.CPNetPrem | number:'1.2-2' }} บาท</p>
+                                        <p class="cp-prorata-amount" [hidden]="!(IsCPPremiumLoading)">กำลังคำนวณ...</p>
+                                        <p class="cp-prorata-amount text-danger" [hidden]="!(!IsCPPremiumLoading && !IsCPPremiumReady)">-</p>
+                                        <p class="cp-prorata-desc">เบี้ยประกันภัยแบบ Pro-rata (คำนวณตามจำนวนวันคุ้มครองจริง)</p>
+                                        <p class="cp-prorata-days">จำนวนวันคุ้มครองจริง: {{ CPCoverageDays }} วัน</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <br class="visible-xs visible-sm visible-md" />
+                                
+                                
+                                <div class="cp-accept-box" role="group" aria-labelledby="cpAcceptTextOrder" [ngClass]="{'is-accepted': f.IsAccept==='Y', 'is-readonly': IsDisable}">
+                                    <label class="cp-accept-label radio iradio">
+                                        <input id="Form_IsAccept" name="Form_IsAccept" type="radio" value="Y" aria-describedby="cpAcceptTextOrder" [(ngModel)]="f.IsAccept" [disabled]="IsDisable">
+                                        <span id="cpAcceptTextOrder" class="cp-accept-text">ข้าพเจ้าได้ตรวจสอบข้อมูลบนเอกสารแสดงตนของลูกค้า และทำการพิสูจน์ทราบตัวตนลูกค้าแล้ว ขอยืนยันว่าเป็นข้อมูลของลูกค้าจริง</span>
+                                    </label>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        <p>&nbsp;</p>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="text-center" [hidden]="!(!IsDisable)">
+                                    <button class="btn btn-success" (click)="btnSaveClick()" [disabled]="btnSaveText!=='บันทึกรายการ' || IsCPPremiumPending || CPDateError">
+                                        <h3>&nbsp;<i class="glyphicon glyphicon-floppy-saved" [hidden]="!(btnSaveText==='บันทึกรายการ')"></i><i class="glyphicon glyphicon-refresh spinning" [hidden]="!(btnSaveText!=='บันทึกรายการ')"></i> {{ btnSaveText }}&nbsp;</h3>
+                                    </button>
+                                    <p class="hidden-md hidden-lg"></p>
+                                    <a href="#/order" class="btn btn-danger" [class.disabled]="btnSaveText!=='บันทึกรายการ'"><h3>&nbsp;<i class="glyphicon glyphicon-floppy-remove"></i> ยกเลิก&nbsp;</h3></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <div id="modalCPConfirmOrder" class="modal fade cp-confirm-modal" tabindex="-1" role="dialog" aria-labelledby="modalCPConfirmOrderTitle">
+            
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" (click)="closeModal('modalCPConfirmOrder')" aria-label="ปิด"><span aria-hidden="true">&times;</span></button>
+                        <h4 id="modalCPConfirmOrderTitle" class="modal-title"><i class="fa fa-file-text-o" aria-hidden="true"></i>สรุปความคุ้มครองและเบี้ยประกันภัย</h4>
+                    </div>
+                    <div class="modal-body">
+                        <p class="cp-confirm-subtitle"><i class="fa fa-info-circle" aria-hidden="true"></i>รายละเอียดสรุปใบคำขอซื้อประกันภัยและ พ.ร.บ.</p>
+                        <div class="cp-confirm-card">
+                            <div class="cp-confirm-card-head">
+                                <h5 class="cp-confirm-card-title"><i class="fa fa-car" aria-hidden="true"></i>1. ประกันภัยภาคสมัครใจ</h5>
+                                <span class="cp-confirm-prem">{{ f.CurrentTermAmt | number:'1.2-2' }} บาท</span>
+                            </div>
+                            <div class="cp-confirm-grid">
+                                <div>
+                                    <label>วันที่เริ่ม - วันที่สิ้นสุดความคุ้มครอง:</label>
+                                    <strong>{{ f.EffectiveDt }} - {{ f.ExpirationDt }}</strong>
+                                </div>
+                                <div>
+                                    <label>ระยะเวลาคุ้มครอง:</label>
+                                    <strong>{{ VoluntaryCoverageLabel }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cp-confirm-card is-cp">
+                            <div class="cp-confirm-card-head">
+                                <h5 class="cp-confirm-card-title"><i class="fa fa-shield" aria-hidden="true"></i>2. พ.ร.บ. (ภาคบังคับ)</h5>
+                                <span class="cp-confirm-prem" [hidden]="!(IsCPPremiumReady && !IsCPPremiumLoading)">{{ f.CPNetPrem | number:'1.2-2' }} บาท</span>
+                                <span class="cp-confirm-prem" [hidden]="!(IsCPPremiumLoading)">กำลังคำนวณ...</span>
+                                <span class="cp-confirm-prem text-danger" [hidden]="!(!IsCPPremiumLoading && !IsCPPremiumReady)">ยืนยันไม่ได้</span>
+                            </div>
+                            <div class="cp-confirm-grid">
+                                <div>
+                                    <label>วันที่เริ่ม - วันที่สิ้นสุดความคุ้มครอง:</label>
+                                    <strong>{{ f.CPEffectiveDt }} - {{ f.CPExpirationDt }}</strong>
+                                </div>
+                                <div>
+                                    <label>ระยะเวลาคุ้มครองจริง:</label>
+                                    <strong class="cp-confirm-days-real">{{ CPCoverageDays }} วัน</strong>
+                                </div>
+                            </div>
+                            <p class="text-danger" role="alert" style="margin:8px 0 0" [hidden]="!(!IsCPPremiumLoading && CPPremiumError)">{{ CPPremiumError }}</p>
+                        </div>
+                        <div class="cp-confirm-total">
+                            <p class="cp-confirm-total-label">เบี้ยประกันภัยรวมสุทธิ<span class="cp-confirm-total-sub">(ภาคสมัครใจ + พ.ร.บ.)</span></p>
+                            <p class="cp-confirm-total-value" [hidden]="!(IsCPPremiumReady && !IsCPPremiumLoading)">{{ f.NetPremTotal | number:'1.2-2' }} บาท</p>
+                            <p class="cp-confirm-total-value" [hidden]="!(IsCPPremiumLoading)">กำลังคำนวณ...</p>
+                            <p class="cp-confirm-total-value" [hidden]="!(!IsCPPremiumLoading && !IsCPPremiumReady)">ยืนยันไม่ได้</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-close-window" (click)="closeModal('modalCPConfirmOrder')">ปิดหน้าต่าง</button>
+                        <button type="button" class="btn btn-confirm-ok" (click)="btnConfirmCPSave()" [disabled]="IsCPPremiumPending || CPDateError || !IsCPPremiumReady || IsCPPremiumLoading || btnSaveText!=='บันทึกรายการ'">ตกลง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <p><br /><br /></p>
+
+    

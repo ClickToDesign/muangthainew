@@ -6,7 +6,11 @@ dist/
 LogFiles/
 backup/
 *.bak
-MuangThai.Web/wwwroot/app/
+MuangThai.Web/wwwroot/
+MuangThai.Web/Storage/Private/
+MuangThai.Web/Storage/Temp/
+MuangThai.Web/Storage/Keys/
+MuangThai.Web/logs/
 .vs/
 *.user
 .env
